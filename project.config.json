@@ -1,0 +1,24 @@
+{
+  "description": "Ethio Puzzle Hub Macle MiniApp Configuration",
+  "packOptions": {
+    "ignore": []
+  },
+  "setting": {
+    "urlCheck": false,
+    "postcss": false,
+    "minified": false,
+    "newFeature": true,
+    "bigPackageSizeSupport": true,
+    "es5": true
+  },
+  "compileType": "miniprogram",
+  "libVersion": "",
+  "appid": "touristappid",
+  "projectname": "Ethio Puzzle Hub",
+  "condition": {
+    "search": { "current": -1, "list": [] },
+    "conversation": { "current": -1, "list": [] },
+    "game": { "current": -1, "list": [] },
+    "miniprogram": { "current": -1, "list": [] }
+  }
+}

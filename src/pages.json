@@ -1,0 +1,45 @@
+{
+  "pages": [
+    {
+      "path": "pages/index/index",
+      "style": {
+        "navigationBarTitleText": "Ethio Puzzle Hub",
+        "navigationBarBackgroundColor": "#0F172A",
+        "navigationBarTextStyle": "white",
+        "backgroundColor": "#F8FAFC"
+      }
+    },
+    {
+      "path": "pages/play/play",
+      "style": {
+        "navigationBarTitleText": "Play",
+        "navigationStyle": "custom",
+        "backgroundColor": "#F8FAFC"
+      }
+    },
+    {
+      "path": "pages/shop/shop",
+      "style": {
+        "navigationBarTitleText": "Coin & VIP Store",
+        "navigationBarBackgroundColor": "#0F172A",
+        "navigationBarTextStyle": "white",
+        "backgroundColor": "#F8FAFC"
+      }
+    },
+    {
+      "path": "pages/profile/profile",
+      "style": {
+        "navigationBarTitleText": "Profile & Settings",
+        "navigationBarBackgroundColor": "#0F172A",
+        "navigationBarTextStyle": "white",
+        "backgroundColor": "#F8FAFC"
+      }
+    }
+  ],
+  "globalStyle": {
+    "navigationBarTextStyle": "white",
+    "navigationBarTitleText": "Ethio Puzzle Hub",
+    "navigationBarBackgroundColor": "#0F172A",
+    "backgroundColor": "#F8FAFC"
+  }
+}

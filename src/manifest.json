@@ -1,0 +1,25 @@
+{
+  "name": "Ethio Puzzle Hub",
+  "appid": "",
+  "description": "7-in-1 Casual Logic & Number Puzzle Suite",
+  "versionName": "1.0.0",
+  "versionCode": "100",
+  "transformPx": false,
+  "h5": {
+    "title": "Ethio Puzzle Hub",
+    "router": {
+      "mode": "hash"
+    }
+  },
+  "mp-weixin": {
+    "appid": "",
+    "setting": {
+      "urlCheck": false
+    },
+    "usingComponents": true
+  },
+  "uniStatistics": {
+    "enable": false
+  },
+  "vueVersion": "3"
+}

@@ -1,0 +1,203 @@
+import { describe, expect, it } from "vitest";
+import {
+  createInitial2048State,
+  hammerTile2048,
+  isGameOver2048,
+  move2048,
+  undo2048,
+} from "../src/games/g2048/engine";
+import {
+  addExtraTube,
+  canPour,
+  createWaterSortLevel,
+  pourWater,
+  undoWaterSort,
+} from "../src/games/watersort/engine";
+import {
+  bomb3x3_1010,
+  canPlaceShape,
+  createInitial1010State,
+  placePiece1010,
+} from "../src/games/block1010/engine";
+import { POLYOMINO_SHAPES } from "../src/games/block1010/shapes";
+import {
+  applyFlowHint,
+  checkFlowVictory,
+  createFlowLevel,
+  extendFlowPath,
+  startFlowPath,
+} from "../src/games/flowfree/engine";
+import {
+  appendRemainingTenCrush,
+  canMatchTenCrush,
+  createTenCrushStage,
+  matchPairTenCrush,
+} from "../src/games/tencrush/engine";
+import {
+  canExtendChain,
+  commitChain2248,
+  createInitial2248State,
+  snapToPowerOf2,
+} from "../src/games/link2248/engine";
+import {
+  applyNonogramTap,
+  computeLineClues,
+  createNonogramLevel,
+  revealLineNonogram,
+  reviveNonogram,
+} from "../src/games/nonogram/engine";
+
+describe("Game 1: 2048 Classic Engine", () => {
+  it("slides, merges, undoes, and detects game over", () => {
+    const initial = createInitial2048State(() => 0.1);
+    const nonZero = initial.grid.flat().filter((v) => v > 0);
+    expect(nonZero.length).toBe(2);
+
+    const custom = {
+      grid: [
+        [2, 2, 0, 0],
+        [0, 0, 0, 0],
+        [0, 0, 0, 0],
+        [0, 0, 0, 0],
+      ],
+      score: 0,
+      history: [],
+      gameOver: false,
+    };
+    const { state: afterMove, moved } = move2048(custom, "left", () => 0.1);
+    expect(moved).toBe(true);
+    expect(afterMove.grid[0][0]).toBe(4);
+    expect(afterMove.score).toBe(4);
+
+    const undone = undo2048(afterMove);
+    expect(undone?.grid[0][0]).toBe(2);
+
+    const hammered = hammerTile2048(afterMove, 0, 0);
+    expect(hammered?.grid[0][0]).toBe(0);
+
+    expect(
+      isGameOver2048([
+        [2, 4, 2, 4],
+        [4, 2, 4, 2],
+        [2, 4, 2, 4],
+        [4, 2, 4, 2],
+      ])
+    ).toBe(true);
+  });
+});
+
+describe("Game 2: Water-Sort Engine", () => {
+  it("pours contiguous matching colors and supports undo & extra tube", () => {
+    const state = createWaterSortLevel(1);
+    expect(canPour(state.tubes, 0, 2)).toBe(true);
+    const { state: afterPour, poured } = pourWater(state, 0, 2);
+    expect(poured).toBe(true);
+    expect(afterPour.tubes[2]).toEqual(["B"]);
+
+    const undone = undoWaterSort(afterPour);
+    expect(undone?.tubes[2]).toEqual([]);
+
+    const withExtra = addExtraTube(state);
+    expect(withExtra.tubes.length).toBe(state.tubes.length + 1);
+  });
+});
+
+describe("Game 3: 1010! Block Engine", () => {
+  it("places shapes, clears full rows, and supports 3x3 bomb", () => {
+    const state = createInitial1010State(() => 0);
+    expect(POLYOMINO_SHAPES.length).toBe(19);
+    const piece1x1 = POLYOMINO_SHAPES[0];
+    state.hand = [piece1x1, piece1x1, piece1x1];
+
+    // Fill 9 cells in row 0
+    for (let c = 0; c < 9; c += 1) {
+      state.grid[0][c] = "#000";
+    }
+    expect(canPlaceShape(state.grid, piece1x1, 0, 9)).toBe(true);
+    const { state: afterClear, linesCleared } = placePiece1010(state, 0, 0, 9);
+    expect(linesCleared).toBe(1);
+    expect(afterClear.grid[0].every((c) => c === null)).toBe(true);
+
+    afterClear.grid[5][5] = "#FFF";
+    const bombed = bomb3x3_1010(afterClear, 5, 5);
+    expect(bombed.grid[5][5]).toBeNull();
+  });
+});
+
+describe("Game 4: Flow Free Engine", () => {
+  it("draws paths, truncates crossings, and solves via hints", () => {
+    let state = createFlowLevel(1);
+    const startRes = startFlowPath(state, { row: 0, col: 0 });
+    expect(startRes.activeColor).toBe("R");
+    state = extendFlowPath(startRes.state, "R", { row: 0, col: 1 });
+    expect(state.paths["R"].length).toBe(2);
+
+    // Apply hints for all pairs -> 100% occupancy victory
+    for (let i = 0; i < 4; i += 1) {
+      state = applyFlowHint(state).state;
+    }
+    expect(checkFlowVictory(state)).toBe(true);
+    expect(state.solved).toBe(true);
+  });
+});
+
+describe("Game 5: Ten Crush Engine", () => {
+  it("matches equal or sum-to-10 pairs with clear line-of-sight and collapses rows", () => {
+    const state = createTenCrushStage(1, () => 0);
+    state.grid = [
+      [4, 6, null, null, null, null, null, null, null],
+      [5, null, null, null, null, null, null, null, 5],
+    ];
+    expect(canMatchTenCrush(state.grid, { row: 0, col: 0 }, { row: 0, col: 1 })).toBe(true);
+    const res = matchPairTenCrush(state, { row: 0, col: 0 }, { row: 0, col: 1 });
+    expect(res.matched).toBe(true);
+    // Row 0 collapsed
+    expect(res.state.grid.length).toBe(1);
+
+    const appended = appendRemainingTenCrush(res.state, true);
+    expect(appended.appended).toBe(true);
+    expect(appended.state.freeAppendsLeft).toBe(4);
+  });
+});
+
+describe("Game 6: 2248 Grid Link Engine", () => {
+  it("validates 8-way chains and snaps sum up to nearest power of 2", () => {
+    const state = createInitial2248State(() => 0);
+    state.grid[0][0] = 4;
+    state.grid[0][1] = 4;
+    state.grid[1][2] = 8;
+
+    const chain = [{ row: 0, col: 0 }];
+    expect(canExtendChain(state.grid, chain, { row: 0, col: 1 })).toBe(true);
+    chain.push({ row: 0, col: 1 });
+    expect(canExtendChain(state.grid, chain, { row: 1, col: 2 })).toBe(true);
+    chain.push({ row: 1, col: 2 });
+
+    expect(snapToPowerOf2(16)).toBe(16);
+    expect(snapToPowerOf2(18)).toBe(32);
+
+    const { mergedValue } = commitChain2248(state, chain, () => 0);
+    expect(mergedValue).toBe(16);
+  });
+});
+
+describe("Game 7: Nonogram Engine", () => {
+  it("computes RLE clues, tracks 3 hearts, and supports revive/reveal", () => {
+    expect(computeLineClues([1, 1, 0, 1, 1, 1])).toEqual([2, 3]);
+    let state = createNonogramLevel(1);
+
+    // Tap known empty cell in fill mode -> loses 1 heart
+    const wrong = applyNonogramTap(state, 0, 0, "fill");
+    expect(wrong.mistake).toBe(true);
+    expect(wrong.state.hearts).toBe(2);
+
+    state = wrong.state;
+    const revived = reviveNonogram(state);
+    expect(revived.hearts).toBe(3);
+
+    for (let r = 0; r < state.size; r += 1) {
+      state = revealLineNonogram(state, "row", r);
+    }
+    expect(state.solved).toBe(true);
+  });
+});

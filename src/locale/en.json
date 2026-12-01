@@ -1,0 +1,178 @@
+{
+  "app": {
+    "title": "Ethio Puzzle Hub",
+    "subtitle": "7-in-1 Ethical Logic & Number Suite",
+    "allAges": "All Ages (3+)"
+  },
+  "common": {
+    "coins": "Coins",
+    "vip": "VIP",
+    "free": "Free",
+    "score": "Score",
+    "best": "Best",
+    "level": "Level",
+    "confirm": "Confirm",
+    "cancel": "Cancel",
+    "close": "Close",
+    "back": "Back",
+    "reset": "Restart",
+    "play": "Play",
+    "completed": "Completed",
+    "gameOver": "Game Over",
+    "victory": "Level Cleared!",
+    "nextLevel": "Next Level",
+    "insufficientCoins": "Not enough Puzzle Coins",
+    "etb": "ETB"
+  },
+  "lobby": {
+    "welcome": "Welcome back,",
+    "dailyChallenge": "Daily Challenge",
+    "dailyDesc": "Complete today's featured puzzle for +15 Bonus Coins!",
+    "dailyDone": "Completed Today (+15 Coins)",
+    "dailyPlay": "Play Daily",
+    "chooseGame": "Choose a Puzzle",
+    "store": "Coin & VIP Store",
+    "profile": "Profile & Settings"
+  },
+  "hud": {
+    "exitTitle": "Leave Game?",
+    "exitMessage": "Your current progress is automatically saved locally.",
+    "howToPlay": "How to Play",
+    "soundOn": "Sound On",
+    "soundOff": "Muted",
+    "hapticOn": "Haptic On",
+    "hapticOff": "Haptic Off"
+  },
+  "consent": {
+    "title": "Privacy & Data Notice",
+    "body": "Ethio Puzzle Hub stores your game progress, high scores, and preferences locally on your device. No invasive permissions (camera, microphone, or contacts), no gambling, and no third-party ad trackers are used.",
+    "bullet1": "Local offline-first progress & preferences",
+    "bullet2": "100% skill-based puzzles, All Ages (3+)",
+    "bullet3": "Optional in-app boosters with Parental PIN support",
+    "accept": "Accept & Continue"
+  },
+  "parental": {
+    "title": "Parental Controls",
+    "subtitle": "Protect in-app purchases with a 4-digit PIN and daily ETB spend limit.",
+    "enableLabel": "Enable Purchase PIN Lock",
+    "pinLabel": "4-Digit PIN",
+    "pinPlaceholder": "Enter 4 digits",
+    "limitLabel": "Daily Spend Limit (ETB)",
+    "verifyTitle": "Parental Verification",
+    "verifyDesc": "Enter your 4-digit Parental PIN to authorize this purchase.",
+    "invalidPin": "PIN must be exactly 4 digits.",
+    "wrongPin": "Incorrect Parental PIN.",
+    "limitExceeded": "This purchase exceeds your daily ETB spend limit.",
+    "saved": "Parental settings saved."
+  },
+  "shop": {
+    "title": "Coin & VIP Store",
+    "balance": "Current Balance",
+    "vipActive": "Active VIP Pass",
+    "vipInactive": "No Active VIP",
+    "coinsSection": "Universal Puzzle Coins",
+    "vipSection": "VIP Passes",
+    "lowCoinsTitle": "Need More Coins?",
+    "lowCoinsDesc": "Top up Puzzle Coins or unlock VIP free hints/undos.",
+    "openFullStore": "Open Full Store",
+    "purchaseSuccess": "Purchase completed!",
+    "skus": {
+      "COIN_50": { "name": "Starter Pouch", "desc": "50 Universal Puzzle Coins" },
+      "COIN_150": { "name": "Value Pack", "desc": "150 Universal Puzzle Coins (+25% Bonus)" },
+      "COIN_500": { "name": "Master Chest", "desc": "500 Universal Puzzle Coins (+40% Bonus)" },
+      "VIP_DAILY": { "name": "24-Hour VIP Pass", "desc": "10 Free Hints/Undos for 24 Hours" },
+      "VIP_WEEKLY": { "name": "Weekly VIP Pass", "desc": "15 Free Hints/Undos Daily for 7 Days" },
+      "VIP_MONTHLY": { "name": "Monthly VIP Pass", "desc": "Unlimited Hints/Undos for 30 Days" }
+    }
+  },
+  "profile": {
+    "title": "Profile & Settings",
+    "nickname": "Player Name",
+    "language": "Language / ቋንቋ",
+    "haptics": "Vibration Feedback",
+    "stats": "Game Records",
+    "parentalBtn": "Manage Parental Controls",
+    "privacyBtn": "View Privacy Notice",
+    "highScore": "Best Score",
+    "highestLevel": "Highest Level"
+  },
+  "games": {
+    "g2048": {
+      "title": "2048 Classic",
+      "subtitle": "Slide & merge matching numbers",
+      "tag": "4x4 Grid",
+      "undo": "Undo (10)",
+      "hammer": "Hammer (20)",
+      "hammerPrompt": "Tap any tile to remove it",
+      "tut1": "Swipe Up, Down, Left, or Right to slide all tiles.",
+      "tut2": "Colliding tiles with the same number merge into their sum.",
+      "tut3": "Reach 2048 and keep going for a higher score!"
+    },
+    "watersort": {
+      "title": "Water-Sort",
+      "subtitle": "Sort colored liquids into pure tubes",
+      "tag": "LIFO Stack",
+      "undo": "Undo (10)",
+      "extraTube": "+1 Tube (25)",
+      "tut1": "Tap a tube to pick up its top color layer.",
+      "tut2": "Pour into an empty tube or onto a matching top color with space.",
+      "tut3": "Sort all tubes so each holds a single solid color."
+    },
+    "block1010": {
+      "title": "1010! Block",
+      "subtitle": "Fit polyomino blocks & clear lines",
+      "tag": "10x10 Grid",
+      "refresh": "Refresh (15)",
+      "bomb": "3x3 Bomb (25)",
+      "bombPrompt": "Tap a cell on the grid to clear a 3x3 area",
+      "tut1": "Drag any of the 3 blocks onto the 10x10 board.",
+      "tut2": "Complete full rows or columns to clear them and score combos.",
+      "tut3": "Game ends when no remaining piece can fit on the board."
+    },
+    "flowfree": {
+      "title": "Flow Free",
+      "subtitle": "Connect color pairs & fill the grid",
+      "tag": "Pathfinding",
+      "hint": "Path Hint (20)",
+      "tut1": "Drag from a colored node to its matching pair.",
+      "tut2": "Pipes cannot cross; crossing truncates the existing pipe.",
+      "tut3": "Connect all pairs while occupying 100% of the grid cells."
+    },
+    "tencrush": {
+      "title": "Ten Crush",
+      "subtitle": "Clear equal digits or pairs summing to 10",
+      "tag": "9-Col Arithmetic",
+      "append": "Add Rows",
+      "hint": "Pair Hint (10)",
+      "extraAppend": "Extra + (15)",
+      "tut1": "Tap two numbers that are equal (6 & 6) or sum to 10 (4 & 6).",
+      "tut2": "Pairs must have a clear line of sight (horizontal, vertical, diagonal, or row-wrap).",
+      "tut3": "Full cleared rows collapse; use + to append remaining digits."
+    },
+    "link2248": {
+      "title": "2248 Link",
+      "subtitle": "8-way swipe to chain power-of-2 tiles",
+      "tag": "5x7 Chain",
+      "swap": "Swap (20)",
+      "smash": "Smash (15)",
+      "swapPrompt": "Tap two tiles to swap them",
+      "smashPrompt": "Tap any tile to smash it",
+      "tut1": "Start on a tile and drag to an adjacent identical tile.",
+      "tut2": "Continue chaining tiles that match or double the previous value.",
+      "tut3": "Release to merge the chain into the nearest power of 2!"
+    },
+    "nonogram": {
+      "title": "Nonogram",
+      "subtitle": "Deduce pixel art from number clues",
+      "tag": "Logic Pixel Art",
+      "fillMode": "Fill",
+      "markMode": "Mark X",
+      "revive": "Revive (20)",
+      "reveal": "Reveal Line (15)",
+      "revealPrompt": "Tap a row or column clue to solve that line",
+      "tut1": "Use row and column numbers to deduce which cells are filled.",
+      "tut2": "Switch between Fill Mode and Mark-X Mode at the bottom.",
+      "tut3": "Avoid 3 mistakes (Hearts) to reveal the hidden cultural pixel art!"
+    }
+  }
+}
