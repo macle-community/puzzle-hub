@@ -20,10 +20,10 @@
 
     <!-- Guess Grid -->
     <view class="grid">
-      <view v-for="r in state.maxGuesses" :key="r" class="grid-row">
+      <view v-for="r in state.maxGuesses" :key="`${state.lang}-${state.level}-${r}`" class="grid-row">
         <view
           v-for="c in state.wordLength"
-          :key="c"
+          :key="`${state.lang}-${state.level}-${r}-${c}`"
           class="tile"
           :class="tileEvalClass(r - 1, c - 1)"
         >

@@ -4,13 +4,13 @@
       id="zip-board"
       class="board"
       @touchstart="onTouchStart"
-      @touchmove.stop.prevent="onTouchMove"
+      @touchmove="onTouchMove"
       @touchend="onTouchEnd"
     >
-      <view v-for="r in state.size" :key="r" class="grid-row">
+      <view v-for="r in state.size" :key="`${state.level}-${r}`" class="grid-row">
         <view
           v-for="c in state.size"
-          :key="c"
+          :key="`${state.level}-${r}-${c}`"
           class="cell"
           :style="cellStyle(r - 1, c - 1)"
           @tap="onCellTap(r - 1, c - 1)"

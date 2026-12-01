@@ -54,7 +54,7 @@
         }"
         @tap="selectPiece(piece.id)"
         @touchstart="onPieceTouchStart($event, piece.id)"
-        @touchmove.stop.prevent="onPieceTouchMove"
+        @touchmove="onPieceTouchMove"
         @touchend="onPieceTouchEnd"
       >
         <view class="mini-piece">

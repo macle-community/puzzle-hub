@@ -8,7 +8,7 @@
       id="l22-board"
       class="board"
       @touchstart="onTouchStart"
-      @touchmove.stop.prevent="onTouchMove"
+      @touchmove="onTouchMove"
       @touchend="onTouchEnd"
     >
       <view v-for="(row, rIdx) in state.grid" :key="rIdx" class="grid-row">

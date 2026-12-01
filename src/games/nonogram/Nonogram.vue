@@ -16,7 +16,7 @@
         <view class="corner-spacer" />
         <view
           v-for="(clues, cIdx) in state.colClues"
-          :key="cIdx"
+          :key="`${state.level}-cc-${cIdx}`"
           class="col-clue-box"
           :class="{ revealable: revealMode }"
           @tap="onClueTap('col', cIdx)"
@@ -25,7 +25,7 @@
         </view>
       </view>
 
-      <view v-for="(row, rIdx) in state.board" :key="rIdx" class="grid-row">
+      <view v-for="(row, rIdx) in state.board" :key="`${state.level}-r-${rIdx}`" class="grid-row">
         <view
           class="row-clue-box"
           :class="{ revealable: revealMode }"
@@ -35,7 +35,7 @@
         </view>
         <view
           v-for="(cell, cIdx) in row"
-          :key="cIdx"
+          :key="`${state.level}-c-${rIdx}-${cIdx}`"
           class="cell"
           :class="{
             filled: cell === 1,

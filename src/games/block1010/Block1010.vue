@@ -31,7 +31,7 @@
         :class="{ selected: selectedHandIdx === idx }"
         @tap="selectHand(idx)"
         @touchstart="onPieceTouchStart($event, idx)"
-        @touchmove.stop.prevent="onPieceTouchMove"
+        @touchmove="onPieceTouchMove"
         @touchend="onPieceTouchEnd"
       >
         <view v-if="piece" class="mini-piece">
