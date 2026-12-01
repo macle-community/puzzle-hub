@@ -184,7 +184,7 @@ function cellStyle(row: number, col: number): Record<string, string> {
   if (color) {
     return { backgroundColor: `${FLOW_COLORS[color]}26` };
   }
-  return { backgroundColor: "#141036" };
+  return { backgroundColor: "#F1F5F9" };
 }
 
 function useHint(): void {
@@ -223,19 +223,17 @@ function nextLevel(): void {
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 24rpx;
-  padding: 24rpx 16rpx;
-  background: #0c0926;
-  border-radius: 24rpx;
+  gap: 20rpx;
+  width: 100%;
 }
 
 .board {
   width: 640rpx;
   height: 640rpx;
-  background: #070518;
-  border: 2px solid #2d2666;
-  border-radius: 18rpx;
-  padding: 8rpx;
+  background: #ffffff;
+  border: 2rpx solid #e2e8f0;
+  border-radius: 22rpx;
+  padding: 10rpx;
   display: flex;
   flex-direction: column;
   gap: 4rpx;

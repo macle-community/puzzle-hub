@@ -272,15 +272,14 @@ function restart(): void {
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 16rpx;
-  background: #1e1e1e;
-  padding: 20rpx 12rpx;
-  border-radius: 24rpx;
+  gap: 18rpx;
+  width: 100%;
 }
 
 .preview-pill {
-  background: #2d2d2d;
-  color: #fbbf24;
+  background: #f1f5f9;
+  border: 1px solid #cbd5e1;
+  color: #18181b;
   padding: 6rpx 24rpx;
   border-radius: 999rpx;
 }
@@ -288,15 +287,16 @@ function restart(): void {
 .preview-text {
   font-size: 28rpx;
   font-weight: 800;
-  color: #fbbf24;
+  color: #18181b;
 }
 
 .board {
-  width: 580rpx;
+  width: 600rpx;
   height: 760rpx;
-  background: #1e1e1e;
-  border-radius: 20rpx;
-  padding: 12rpx;
+  background: #ffffff;
+  border: 2rpx solid #e2e8f0;
+  border-radius: 22rpx;
+  padding: 14rpx;
   display: flex;
   flex-direction: column;
   gap: 8rpx;

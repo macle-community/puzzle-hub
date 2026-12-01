@@ -210,9 +210,7 @@ function nextLevel(): void {
   flex-direction: column;
   align-items: center;
   gap: 18rpx;
-  background: #121213;
-  padding: 20rpx 12rpx;
-  border-radius: 24rpx;
+  width: 100%;
 }
 
 .lang-row {
@@ -223,16 +221,21 @@ function nextLevel(): void {
 .lang-pill {
   padding: 10rpx 24rpx;
   border-radius: 999rpx;
-  background: #27272a;
+  background: #e2e8f0;
+  border: none;
 }
 
 .lang-pill.active {
-  background: #6aaa64;
+  background: #538d4e;
 }
 
 .lang-text {
   font-size: 24rpx;
   font-weight: 700;
+  color: #18181b;
+}
+
+.lang-pill.active .lang-text {
   color: #ffffff;
 }
 
@@ -250,7 +253,8 @@ function nextLevel(): void {
 .tile {
   width: 88rpx;
   height: 88rpx;
-  border: 2rpx solid #3a3a3c;
+  background: #ffffff;
+  border: 2rpx solid #cbd5e1;
   border-radius: 12rpx;
   display: flex;
   align-items: center;
@@ -258,7 +262,7 @@ function nextLevel(): void {
 }
 
 .tile.filled-draft {
-  border-color: #818384;
+  border-color: #64748b;
 }
 
 .tile.correct {
@@ -272,19 +276,25 @@ function nextLevel(): void {
 }
 
 .tile.absent {
-  background: #3a3a3c;
-  border-color: #3a3a3c;
+  background: #787c7e;
+  border-color: #787c7e;
 }
 
 .tile-char {
   font-size: 36rpx;
   font-weight: 800;
+  color: #18181b;
+}
+
+.tile.correct .tile-char,
+.tile.present .tile-char,
+.tile.absent .tile-char {
   color: #ffffff;
 }
 
 .hint-banner {
-  background: #1e293b;
-  color: #fbbf24;
+  background: #fef3c7;
+  color: #92400e;
   font-size: 24rpx;
   font-weight: 800;
   padding: 6rpx 20rpx;
@@ -308,7 +318,7 @@ function nextLevel(): void {
   flex: 1;
   max-width: 66rpx;
   height: 76rpx;
-  background: #818384;
+  background: #e2e8f0;
   border-radius: 10rpx;
   display: flex;
   align-items: center;
@@ -320,21 +330,20 @@ function nextLevel(): void {
   background: #538d4e;
 }
 
-.kb-key.hint-key {
-  max-width: 220rpx;
-  background: #0f172a;
-  border: 1px solid #475569;
-}
-
 .kb-text {
   font-size: 24rpx;
   font-weight: 700;
+  color: #18181b;
+}
+
+.kb-key.action .kb-text {
   color: #ffffff;
 }
 
 .result-card {
   width: 640rpx;
-  background: #1e293b;
+  background: #ffffff;
+  border: 2rpx solid #e2e8f0;
   border-radius: 18rpx;
   padding: 18rpx 24rpx;
   display: flex;
@@ -345,7 +354,7 @@ function nextLevel(): void {
 .result-text {
   font-size: 26rpx;
   font-weight: 800;
-  color: #ffffff;
+  color: #18181b;
 }
 
 .next-btn {

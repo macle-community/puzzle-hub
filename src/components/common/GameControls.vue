@@ -78,11 +78,11 @@ const { t } = useI18n();
 .ctrl-btn {
   flex: 1;
   min-width: 150rpx;
-  background: #0f172a;
+  background: #18181b;
   color: #ffffff;
   font-size: 22rpx;
   font-weight: 700;
-  border-radius: 14rpx;
+  border-radius: 999rpx;
   padding: 14rpx 8rpx;
   border: none;
   line-height: 1.3;
@@ -98,21 +98,24 @@ const { t } = useI18n();
 
 .ctrl-btn.secondary {
   background: #e2e8f0;
-  color: #0f172a;
+  color: #18181b;
 }
 
 .controls-bar.dark .ctrl-btn {
-  background: #262626;
+  background: #27272a;
   color: #f8fafc;
+  border: 1px solid #3f3f46;
   border-radius: 999rpx;
 }
 
 .controls-bar.dark .ctrl-btn.active {
-  background: #ca8a04;
+  background: #d97706;
+  border-color: #f59e0b;
 }
 
 .controls-bar.dark .ctrl-btn.secondary {
-  background: #334155;
+  background: #3f3f46;
+  border-color: #52525b;
   color: #f8fafc;
 }
 </style>

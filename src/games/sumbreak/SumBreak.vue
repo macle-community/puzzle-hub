@@ -187,14 +187,16 @@ function restart(): void {
   flex-direction: column;
   align-items: center;
   gap: 20rpx;
-  background: #fafafa;
-  padding: 24rpx 16rpx;
-  border-radius: 24rpx;
+  width: 100%;
 }
 
 .board {
   width: 640rpx;
   height: 640rpx;
+  background: #ffffff;
+  border: 2rpx solid #e2e8f0;
+  border-radius: 22rpx;
+  padding: 14rpx;
   display: flex;
   flex-direction: column;
   gap: 8rpx;
@@ -257,13 +259,13 @@ function restart(): void {
 }
 
 .dpad-btn {
-  width: 80rpx;
-  height: 60rpx;
+  width: 84rpx;
+  height: 64rpx;
   background: #e2e8f0;
-  color: #0f172a;
-  font-size: 22rpx;
+  color: #18181b;
+  font-size: 24rpx;
   font-weight: 800;
-  border-radius: 12rpx;
+  border-radius: 14rpx;
   border: none;
   display: flex;
   align-items: center;

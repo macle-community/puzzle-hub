@@ -161,20 +161,22 @@ function nextLevel(): void {
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 28rpx;
-  padding: 28rpx 16rpx;
-  background: #18181b;
-  border-radius: 24rpx;
-  min-height: 760rpx;
+  gap: 24rpx;
+  padding: 16rpx 0;
+  width: 100%;
 }
 
 .tubes-grid {
-  width: 660rpx;
+  width: 640rpx;
+  background: #ffffff;
+  border: 2rpx solid #e2e8f0;
+  border-radius: 22rpx;
+  padding: 28rpx 16rpx;
   display: flex;
   flex-wrap: wrap;
   justify-content: center;
-  gap: 28rpx;
-  min-height: 520rpx;
+  gap: 24rpx;
+  min-height: 480rpx;
   align-items: center;
 }
 
@@ -197,19 +199,19 @@ function nextLevel(): void {
 .tube-rim {
   width: 104rpx;
   height: 14rpx;
-  border: 4rpx solid #d4d4d8;
+  border: 4rpx solid #64748b;
   border-radius: 999rpx;
-  background: rgba(255, 255, 255, 0.1);
+  background: #f8fafc;
 }
 
 .tube-inner {
   width: 88rpx;
   height: 280rpx;
-  border: 4rpx solid #d4d4d8;
+  border: 4rpx solid #64748b;
   border-top: none;
   border-bottom-left-radius: 44rpx;
   border-bottom-right-radius: 44rpx;
-  background: rgba(255, 255, 255, 0.06);
+  background: #f8fafc;
   display: flex;
   flex-direction: column-reverse;
   align-items: center;
@@ -227,17 +229,17 @@ function nextLevel(): void {
 
 .extra-btn {
   flex: 1;
-  background: #262626;
+  background: #1e293b;
   color: #f8fafc;
+  border: 1px solid #334155;
   font-size: 22rpx;
   font-weight: 700;
   border-radius: 999rpx;
   padding: 14rpx 8rpx;
-  border: none;
 }
 
 .victory-card {
-  width: 660rpx;
+  width: 640rpx;
   background: #dcfce7;
   border-radius: 18rpx;
   padding: 20rpx 24rpx;

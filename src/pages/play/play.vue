@@ -185,8 +185,9 @@ function onDailyComplete(): void {
 
 .game-stage {
   flex: 1;
-  padding: 20rpx;
+  padding: 20rpx 24rpx 40rpx;
   display: flex;
   flex-direction: column;
+  align-items: center;
 }
 </style>

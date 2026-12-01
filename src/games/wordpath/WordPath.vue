@@ -14,7 +14,13 @@
           :style="cellStyle(rIdx, cIdx)"
           @tap="onCellTap(rIdx, cIdx)"
         >
-          <text v-if="char !== ' '" class="letter">{{ char }}</text>
+          <text
+            v-if="char !== ' '"
+            class="letter"
+            :style="{ color: isCellColored(rIdx, cIdx) ? '#FFFFFF' : '#18181B' }"
+          >
+            {{ char }}
+          </text>
         </view>
       </view>
     </view>
@@ -39,7 +45,7 @@
           :style="{
             backgroundColor: state.foundWords.includes(target.word)
               ? target.color
-              : '#1C1917',
+              : '#F1F5F9',
           }"
         >
           <text v-if="state.foundWords.includes(target.word)" class="chip-char">
@@ -153,18 +159,27 @@ function isInDraft(r: number, c: number): boolean {
   return draftPath.value.some((p) => p.row === r && p.col === c);
 }
 
+function isCellColored(r: number, c: number): boolean {
+  if (isInDraft(r, c)) return true;
+  return state.value.targets.some(
+    (target) =>
+      state.value.foundWords.includes(target.word) &&
+      target.path.some((p) => p.row === r && p.col === c)
+  );
+}
+
 function cellStyle(r: number, c: number): Record<string, string> {
-  if (state.value.grid[r][c] === " ") return { backgroundColor: "#334155" };
-  if (isInDraft(r, c)) return { backgroundColor: "#3B82F6" };
+  if (state.value.grid[r][c] === " ") return { backgroundColor: "#E2E8F0" };
+  if (isInDraft(r, c)) return { backgroundColor: "#3B82F6", color: "#FFFFFF" };
   for (const target of state.value.targets) {
     if (
       state.value.foundWords.includes(target.word) &&
       target.path.some((p) => p.row === r && p.col === c)
     ) {
-      return { backgroundColor: target.color };
+      return { backgroundColor: target.color, color: "#FFFFFF" };
     }
   }
-  return { backgroundColor: "#262626" };
+  return { backgroundColor: "#F1F5F9", color: "#18181B" };
 }
 
 function clearDraft(): void {
@@ -205,18 +220,16 @@ function nextLevel(): void {
   flex-direction: column;
   align-items: center;
   gap: 20rpx;
-  background: #111111;
-  padding: 24rpx 16rpx;
-  border-radius: 24rpx;
+  width: 100%;
 }
 
 .board {
-  width: 620rpx;
-  height: 620rpx;
-  background: #1c1917;
-  border: 2rpx solid #44403c;
-  border-radius: 18rpx;
-  padding: 10rpx;
+  width: 640rpx;
+  height: 640rpx;
+  background: #ffffff;
+  border: 2rpx solid #e2e8f0;
+  border-radius: 22rpx;
+  padding: 12rpx;
   display: flex;
   flex-direction: column;
   gap: 6rpx;
@@ -239,7 +252,7 @@ function nextLevel(): void {
 .letter {
   font-size: 32rpx;
   font-weight: 800;
-  color: #ffffff;
+  color: inherit;
 }
 
 .draft-pill {
@@ -272,7 +285,7 @@ function nextLevel(): void {
   width: 44rpx;
   height: 44rpx;
   border-radius: 8rpx;
-  border: 2rpx solid #44403c;
+  border: 2rpx solid #cbd5e1;
   display: flex;
   align-items: center;
   justify-content: center;

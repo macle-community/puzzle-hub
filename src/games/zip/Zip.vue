@@ -158,11 +158,11 @@ function checkpointAt(row: number, col: number): number | null {
 
 function cellStyle(row: number, col: number): Record<string, string> {
   const idx = state.value.path.findIndex((p) => p.row === row && p.col === col);
-  if (idx === -1) return { backgroundColor: "#1C1917" };
+  if (idx === -1) return { backgroundColor: "#F1F5F9" };
   const ratio = idx / Math.max(1, state.value.size * state.value.size - 1);
   // Smooth green -> teal -> sky-blue gradient along path
   return {
-    backgroundColor: ratio < 0.5 ? "#047857" : "#0284C7",
+    backgroundColor: ratio < 0.5 ? "#10B981" : "#0EA5E9",
   };
 }
 
@@ -205,19 +205,17 @@ function nextLevel(): void {
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 22rpx;
-  background: #111111;
-  padding: 24rpx 16rpx;
-  border-radius: 24rpx;
+  gap: 20rpx;
+  width: 100%;
 }
 
 .board {
-  width: 630rpx;
-  height: 630rpx;
-  background: #0a0a0a;
-  border: 2rpx solid #27272a;
-  border-radius: 18rpx;
-  padding: 8rpx;
+  width: 640rpx;
+  height: 640rpx;
+  background: #ffffff;
+  border: 2rpx solid #e2e8f0;
+  border-radius: 22rpx;
+  padding: 10rpx;
   display: flex;
   flex-direction: column;
   gap: 4rpx;
@@ -242,8 +240,8 @@ function nextLevel(): void {
   width: 62%;
   height: 62%;
   border-radius: 999rpx;
-  background: #09090b;
-  border: 3rpx solid #52525b;
+  background: #ffffff;
+  border: 3rpx solid #18181b;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -252,7 +250,7 @@ function nextLevel(): void {
 .dot-num {
   font-size: 24rpx;
   font-weight: 800;
-  color: #ffffff;
+  color: #18181b;
 }
 
 .controls-bar {

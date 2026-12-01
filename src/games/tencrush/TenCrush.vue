@@ -187,16 +187,17 @@ function nextStage(): void {
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 18rpx;
+  gap: 20rpx;
+  width: 100%;
 }
 
 .board-scroll {
-  width: 660rpx;
+  width: 640rpx;
   max-height: 680rpx;
   background: #ffffff;
-  border: 1px solid #e2e8f0;
-  border-radius: 18rpx;
-  padding: 12rpx;
+  border: 2rpx solid #e2e8f0;
+  border-radius: 22rpx;
+  padding: 14rpx;
 }
 
 .board {
@@ -214,7 +215,7 @@ function nextStage(): void {
   flex: 1;
   height: 64rpx;
   background: #f1f5f9;
-  border-radius: 10rpx;
+  border-radius: 12rpx;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -239,22 +240,22 @@ function nextStage(): void {
 .cell-num {
   font-size: 30rpx;
   font-weight: 800;
-  color: #0f172a;
+  color: #18181b;
 }
 
 .extra-btn {
   flex: 1;
-  background: #0f172a;
+  background: #18181b;
   color: #ffffff;
   font-size: 22rpx;
   font-weight: 700;
-  border-radius: 14rpx;
+  border-radius: 999rpx;
   padding: 14rpx 8rpx;
   border: none;
 }
 
 .victory-card {
-  width: 660rpx;
+  width: 640rpx;
   background: #dcfce7;
   border-radius: 18rpx;
   padding: 20rpx 24rpx;

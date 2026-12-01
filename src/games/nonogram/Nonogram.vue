@@ -208,11 +208,12 @@ function nextLevel(): void {
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 16rpx;
+  gap: 18rpx;
+  width: 100%;
 }
 
 .status-bar {
-  width: 660rpx;
+  width: 640rpx;
   display: flex;
   justify-content: space-between;
   align-items: center;
@@ -221,7 +222,7 @@ function nextLevel(): void {
 .puzzle-title {
   font-size: 26rpx;
   font-weight: 800;
-  color: #0f172a;
+  color: #18181b;
 }
 
 .hearts-row {
@@ -234,10 +235,10 @@ function nextLevel(): void {
 }
 
 .nonogram-card {
-  width: 660rpx;
+  width: 640rpx;
   background: #ffffff;
-  border: 1px solid #e2e8f0;
-  border-radius: 18rpx;
+  border: 2rpx solid #e2e8f0;
+  border-radius: 22rpx;
   padding: 14rpx;
   display: flex;
   flex-direction: column;
@@ -333,10 +334,10 @@ function nextLevel(): void {
 }
 
 .mode-toggle {
-  width: 660rpx;
+  width: 640rpx;
   display: flex;
   background: #e2e8f0;
-  border-radius: 16rpx;
+  border-radius: 999rpx;
   padding: 6rpx;
   gap: 6rpx;
 }
@@ -344,14 +345,14 @@ function nextLevel(): void {
 .mode-btn {
   flex: 1;
   padding: 14rpx 0;
-  border-radius: 12rpx;
+  border-radius: 999rpx;
   display: flex;
   align-items: center;
   justify-content: center;
 }
 
 .mode-btn.active {
-  background: #0f172a;
+  background: #18181b;
 }
 
 .mode-text {

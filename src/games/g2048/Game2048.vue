@@ -192,10 +192,10 @@ function restart(): void {
 }
 
 .board {
-  width: 660rpx;
-  height: 660rpx;
+  width: 640rpx;
+  height: 640rpx;
   background: #bbada0;
-  border-radius: 20rpx;
+  border-radius: 22rpx;
   padding: 16rpx;
   display: flex;
   flex-direction: column;
@@ -263,11 +263,11 @@ function restart(): void {
 
 .extra-btn {
   flex: 1;
-  background: #0f172a;
+  background: #18181b;
   color: #ffffff;
   font-size: 22rpx;
   font-weight: 700;
-  border-radius: 14rpx;
+  border-radius: 999rpx;
   padding: 14rpx 8rpx;
   border: none;
 }
@@ -293,10 +293,10 @@ function restart(): void {
   width: 84rpx;
   height: 64rpx;
   background: #e2e8f0;
-  color: #0f172a;
+  color: #18181b;
   font-size: 24rpx;
   font-weight: 800;
-  border-radius: 12rpx;
+  border-radius: 14rpx;
   border: none;
   display: flex;
   align-items: center;
@@ -304,7 +304,7 @@ function restart(): void {
 }
 
 .gameover-card {
-  width: 660rpx;
+  width: 640rpx;
   background: #fee2e2;
   border-radius: 18rpx;
   padding: 20rpx 24rpx;

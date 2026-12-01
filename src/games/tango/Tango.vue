@@ -145,18 +145,17 @@ function nextLevel(): void {
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 22rpx;
-  background: #111111;
-  padding: 24rpx 16rpx;
-  border-radius: 24rpx;
+  gap: 20rpx;
+  width: 100%;
 }
 
 .board {
-  width: 630rpx;
-  height: 630rpx;
-  background: #1a1816;
-  border: 2rpx solid #443b30;
-  border-radius: 14rpx;
+  width: 640rpx;
+  height: 640rpx;
+  background: #ffffff;
+  border: 2rpx solid #e2e8f0;
+  border-radius: 22rpx;
+  overflow: hidden;
   display: flex;
   flex-direction: column;
 }
@@ -168,7 +167,7 @@ function nextLevel(): void {
 
 .cell {
   flex: 1;
-  border: 1rpx solid #3b3328;
+  border: 1rpx solid #e2e8f0;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -176,7 +175,7 @@ function nextLevel(): void {
 }
 
 .cell.fixed {
-  background: #28231d;
+  background: #f1f5f9;
 }
 
 .symbol {

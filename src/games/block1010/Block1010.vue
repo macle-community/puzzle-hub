@@ -278,18 +278,16 @@ function restart(): void {
   flex-direction: column;
   align-items: center;
   gap: 18rpx;
-  background: linear-gradient(160deg, #b87333 0%, #8b5a2b 100%);
-  padding: 20rpx 14rpx;
-  border-radius: 24rpx;
+  width: 100%;
 }
 
 .board {
   width: 640rpx;
   height: 640rpx;
   background: #33180a;
-  border: 6rpx solid #6b3e1b;
-  border-radius: 16rpx;
-  padding: 8rpx;
+  border: 6rpx solid #8b5a2b;
+  border-radius: 22rpx;
+  padding: 10rpx;
   display: flex;
   flex-direction: column;
   gap: 4rpx;
@@ -345,16 +343,16 @@ function restart(): void {
   flex: 1;
   height: 150rpx;
   background: #ffffff;
-  border: 2px solid #e2e8f0;
-  border-radius: 16rpx;
+  border: 2rpx solid #e2e8f0;
+  border-radius: 18rpx;
   display: flex;
   align-items: center;
   justify-content: center;
 }
 
 .hand-slot.selected {
-  border-color: #8b5cf6;
-  background: #f5f3ff;
+  border-color: #d97706;
+  background: #fef3c7;
 }
 
 .mini-piece {
