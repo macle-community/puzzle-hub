@@ -2,6 +2,8 @@
   "name": "ethio-puzzle-hub",
   "version": "1.0.0",
   "private": true,
+  "author": "natidotnet <natidotnet@gmail.com>",
+  "license": "UNLICENSED",
   "scripts": {
     "dev:macle": "NODE_OPTIONS='--require ./scripts/os-patch.cjs' uni-macle",
     "build:macle": "NODE_OPTIONS='--require ./scripts/os-patch.cjs' uni-macle build",
