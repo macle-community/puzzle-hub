@@ -1,7 +1,7 @@
 import type { GameDescriptor, GameId } from "@/types/game";
 
 /**
- * Registry of all 7 puzzle games. Adding or reordering games only requires
+ * Registry of all 8 puzzle games. Adding or reordering games only requires
  * updating this single source of truth.
  */
 export const GAME_REGISTRY: readonly GameDescriptor[] = [
@@ -45,6 +45,20 @@ export const GAME_REGISTRY: readonly GameDescriptor[] = [
       "games.block1010.tut1",
       "games.block1010.tut2",
       "games.block1010.tut3",
+    ],
+  },
+  {
+    id: "woodblock",
+    icon: "🪵",
+    accentColor: "#B45309",
+    badgeColor: "#FEF3C7",
+    titleKey: "games.woodblock.title",
+    subtitleKey: "games.woodblock.subtitle",
+    tagKey: "games.woodblock.tag",
+    tutorialKeys: [
+      "games.woodblock.tut1",
+      "games.woodblock.tut2",
+      "games.woodblock.tut3",
     ],
   },
   {
@@ -101,6 +115,76 @@ export const GAME_REGISTRY: readonly GameDescriptor[] = [
       "games.nonogram.tut1",
       "games.nonogram.tut2",
       "games.nonogram.tut3",
+    ],
+  },
+  {
+    id: "sumbreak",
+    icon: "⚪",
+    accentColor: "#06B6D4",
+    badgeColor: "#CFFAFE",
+    titleKey: "games.sumbreak.title",
+    subtitleKey: "games.sumbreak.subtitle",
+    tagKey: "games.sumbreak.tag",
+    tutorialKeys: [
+      "games.sumbreak.tut1",
+      "games.sumbreak.tut2",
+      "games.sumbreak.tut3",
+    ],
+  },
+  {
+    id: "tango",
+    icon: "🌗",
+    accentColor: "#F97316",
+    badgeColor: "#FFEDD5",
+    titleKey: "games.tango.title",
+    subtitleKey: "games.tango.subtitle",
+    tagKey: "games.tango.tag",
+    tutorialKeys: [
+      "games.tango.tut1",
+      "games.tango.tut2",
+      "games.tango.tut3",
+    ],
+  },
+  {
+    id: "wordpath",
+    icon: "🔤",
+    accentColor: "#E11D48",
+    badgeColor: "#FFE4E6",
+    titleKey: "games.wordpath.title",
+    subtitleKey: "games.wordpath.subtitle",
+    tagKey: "games.wordpath.tag",
+    tutorialKeys: [
+      "games.wordpath.tut1",
+      "games.wordpath.tut2",
+      "games.wordpath.tut3",
+    ],
+  },
+  {
+    id: "wordle",
+    icon: "🟩",
+    accentColor: "#22C55E",
+    badgeColor: "#DCFCE7",
+    titleKey: "games.wordle.title",
+    subtitleKey: "games.wordle.subtitle",
+    tagKey: "games.wordle.tag",
+    tutorialKeys: [
+      "games.wordle.tut1",
+      "games.wordle.tut2",
+      "games.wordle.tut3",
+    ],
+  },
+  {
+    id: "zip",
+    icon: "🧬",
+    accentColor: "#0D9488",
+    badgeColor: "#CCFBF1",
+    titleKey: "games.zip.title",
+    subtitleKey: "games.zip.subtitle",
+    tagKey: "games.zip.tag",
+    tutorialKeys: [
+      "games.zip.tut1",
+      "games.zip.tut2",
+      "games.zip.tut3",
     ],
   },
 ] as const;

@@ -1,0 +1,31 @@
+{
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "name": "Macle: Run Vue in H5",
+      "type": "pwa-chrome",
+      "request": "launch",
+      "url": "http://localhost:5173",
+      "webRoot": "/home/f/nati/macle/ethio-puzzle-hub",
+      "preLaunchTask": "Macle: Start Vue H5"
+    },
+    {
+      "name": "Macle: Debug Vue in Macle",
+      "type": "node",
+      "request": "launch",
+      "runtimeExecutable": "npm",
+      "runtimeArgs": [
+        "run",
+        "dev:macle"
+      ],
+      "cwd": "/home/f/nati/macle/ethio-puzzle-hub",
+      "console": "integratedTerminal",
+      "env": {
+        "UNI_PLATFORM": "mp-weixin",
+        "UNI_CUSTOM_PLATFORM": "mp-macle",
+        "UNI_OUTPUT_DIR": "${workspaceFolder}/dist/dev/mp-macle",
+        "NODE_ENV": "development"
+      }
+    }
+  ]
+}

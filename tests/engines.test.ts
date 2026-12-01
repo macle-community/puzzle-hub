@@ -21,6 +21,15 @@ import {
 } from "../src/games/block1010/engine";
 import { POLYOMINO_SHAPES } from "../src/games/block1010/shapes";
 import {
+  addWoodTimeBoost,
+  applyWoodHint,
+  createInitialWoodBlockState,
+  placeWoodPiece,
+  removeWoodPiece,
+  tickWoodTimer,
+} from "../src/games/woodblock/engine";
+import { WOOD_LEVELS } from "../src/games/woodblock/levels";
+import {
   applyFlowHint,
   checkFlowVictory,
   createFlowLevel,
@@ -46,6 +55,33 @@ import {
   revealLineNonogram,
   reviveNonogram,
 } from "../src/games/nonogram/engine";
+import {
+  createInitialSumBreakState,
+  findBestSumBreakDirection,
+  moveSumBreak,
+} from "../src/games/sumbreak/engine";
+import {
+  applyTangoHint,
+  createTangoLevel,
+  cycleTangoCell,
+  isTangoSolved,
+} from "../src/games/tango/engine";
+import {
+  applyWordPathHint,
+  commitWordPath,
+  createWordPathLevel,
+} from "../src/games/wordpath/engine";
+import {
+  appendWordleChar,
+  createWordleGame,
+  evaluateWordleGuess,
+  submitWordleGuess,
+} from "../src/games/wordle/engine";
+import {
+  applyZipHint,
+  createZipLevel,
+  stepZipPath,
+} from "../src/games/zip/engine";
 
 describe("Game 1: 2048 Classic Engine", () => {
   it("slides, merges, undoes, and detects game over", () => {
@@ -199,5 +235,115 @@ describe("Game 7: Nonogram Engine", () => {
       state = revealLineNonogram(state, "row", r);
     }
     expect(state.solved).toBe(true);
+  });
+});
+
+describe("Game 8: SumBreak Engine", () => {
+  it("slides, merges bubbles, and finds best hint direction", () => {
+    const state = createInitialSumBreakState(() => 0.1);
+    const best = findBestSumBreakDirection(state);
+    expect(best).not.toBeNull();
+    const res = moveSumBreak(state, best!, () => 0.1);
+    expect(res.moved).toBe(true);
+  });
+});
+
+describe("Game 9: Tango Engine", () => {
+  it("cycles symbols and solves via hints respecting = and x constraints", () => {
+    let state = createTangoLevel(1);
+    state = cycleTangoCell(state, 0, 0);
+    expect(state.board[0][0]).toBe("S");
+
+    for (let i = 0; i < 36; i += 1) {
+      const res = applyTangoHint(state);
+      state = res.state;
+      if (!res.applied) break;
+    }
+    expect(isTangoSolved(state)).toBe(true);
+    expect(state.solved).toBe(true);
+  });
+});
+
+describe("Game 10: Word Path Engine", () => {
+  it("commits valid traced words and solves via hints", () => {
+    let state = createWordPathLevel(1);
+    const first = state.targets[0];
+    const res = commitWordPath(state, first.path);
+    expect(res.matchedWord).toBe(first.word);
+    state = res.state;
+
+    while (!state.solved) {
+      state = applyWordPathHint(state).state;
+    }
+    expect(state.solved).toBe(true);
+  });
+});
+
+describe("Game 11: Wordle (EN & Amharic) Engine", () => {
+  it("evaluates English and Amharic Fidel guesses accurately", () => {
+    const enEval = evaluateWordleGuess("WATER", "WATER");
+    expect(enEval).toEqual(["correct", "correct", "correct", "correct", "correct"]);
+
+    let amGame = createWordleGame("am", 1);
+    for (const ch of Array.from(amGame.target)) {
+      amGame = appendWordleChar(amGame, ch);
+    }
+    const sub = submitWordleGuess(amGame);
+    expect(sub.submitted).toBe(true);
+    expect(sub.state.won).toBe(true);
+  });
+});
+
+describe("Game 12: Zip Engine", () => {
+  it("enforces checkpoint order and solves Hamiltonian path via hints", () => {
+    let state = createZipLevel(1);
+    // Stepping directly onto checkpoint 2 out of order is blocked
+    const blocked = stepZipPath(state, { row: 0, col: 1 });
+    expect(blocked.path.length).toBe(2);
+
+    while (!state.solved) {
+      state = applyZipHint(state);
+    }
+    expect(state.solved).toBe(true);
+    expect(state.path.length).toBe(state.size * state.size);
+  });
+});
+
+describe("Game 8: Wood Block Puzzle Engine", () => {
+  it("verifies every curated level has an exact, 100% solvable cavity partition", () => {
+    for (const lvl of WOOD_LEVELS) {
+      let state = createInitialWoodBlockState(lvl.id);
+      for (const piece of state.pieces) {
+        const res = placeWoodPiece(state, piece.id, piece.solRow, piece.solCol);
+        expect(res.placed).toBe(true);
+        state = res.state;
+      }
+      expect(state.won).toBe(true);
+    }
+  });
+
+  it("supports removing placed pieces, timer expiry, time boost, and hints", () => {
+    let state = createInitialWoodBlockState(1);
+    const first = state.pieces[0];
+    const placed = placeWoodPiece(state, first.id, first.solRow, first.solCol);
+    expect(placed.placed).toBe(true);
+    expect(placed.state.placed[first.id]).toEqual({
+      row: first.solRow,
+      col: first.solCol,
+    });
+
+    state = removeWoodPiece(placed.state, first.id);
+    expect(state.placed[first.id]).toBeUndefined();
+
+    const hinted = applyWoodHint(state);
+    expect(hinted.applied).toBe(true);
+
+    const expired = tickWoodTimer(hinted.state, 999);
+    expect(expired.timeLeft).toBe(0);
+    expect(expired.timeUp).toBe(true);
+
+    const boosted = addWoodTimeBoost(expired, 30);
+    expect(boosted.timeUp).toBe(false);
+    expect(boosted.timeLeft).toBe(30);
   });
 });

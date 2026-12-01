@@ -9,27 +9,35 @@
         @tap="onTubeTap(idx)"
       >
         <view class="tube-glass">
-          <view
-            v-for="(color, cIdx) in tube"
-            :key="cIdx"
-            class="liquid-layer"
-            :style="{ backgroundColor: COLOR_PALETTE[color] || '#94A3B8' }"
-          />
+          <view class="tube-rim" />
+          <view class="tube-inner">
+            <view
+              v-for="(color, cIdx) in tube"
+              :key="cIdx"
+              class="liquid-ball"
+              :style="{
+                background: `radial-gradient(circle at 32% 30%, #ffffff 0%, ${
+                  COLOR_PALETTE[color] || '#94A3B8'
+                } 38%, #0f172a 140%)`,
+              }"
+            />
+          </view>
         </view>
       </view>
     </view>
 
-    <view class="controls-bar">
-      <button class="power-btn" :disabled="state.history.length === 0" @tap="useUndo">
-        ↩️ {{ t("games.watersort.undo") }}
-      </button>
-      <button class="power-btn" @tap="useExtraTube">
+    <GameControls
+      theme="dark"
+      :show-hint="false"
+      :undo-disabled="state.history.length === 0"
+      :undo-label="t('games.watersort.undo')"
+      @undo="useUndo"
+      @restart="restartLevel"
+    >
+      <button class="extra-btn" @tap="useExtraTube">
         ➕ {{ t("games.watersort.extraTube") }}
       </button>
-      <button class="power-btn secondary" @tap="restartLevel">
-        🔄 {{ t("common.reset") }}
-      </button>
-    </view>
+    </GameControls>
 
     <view v-if="state.solved" class="victory-card">
       <text class="victory-text">🎉 {{ t("common.victory") }}</text>
@@ -47,6 +55,7 @@ import { useWalletStore } from "@/stores/walletStore";
 import { useUserStore } from "@/stores/userStore";
 import { triggerHaptic } from "@/utils/feedback";
 import type { GameHudUpdate } from "@/types/game";
+import GameControls from "@/components/common/GameControls.vue";
 import {
   addExtraTube,
   COLOR_PALETTE,
@@ -153,11 +162,14 @@ function nextLevel(): void {
   flex-direction: column;
   align-items: center;
   gap: 28rpx;
-  padding-top: 24rpx;
+  padding: 28rpx 16rpx;
+  background: #18181b;
+  border-radius: 24rpx;
+  min-height: 760rpx;
 }
 
 .tubes-grid {
-  width: 680rpx;
+  width: 660rpx;
   display: flex;
   flex-wrap: wrap;
   justify-content: center;
@@ -176,45 +188,52 @@ function nextLevel(): void {
 }
 
 .tube-glass {
-  width: 96rpx;
-  height: 260rpx;
-  border: 6rpx solid #334155;
+  width: 92rpx;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.tube-rim {
+  width: 104rpx;
+  height: 14rpx;
+  border: 4rpx solid #d4d4d8;
+  border-radius: 999rpx;
+  background: rgba(255, 255, 255, 0.1);
+}
+
+.tube-inner {
+  width: 88rpx;
+  height: 280rpx;
+  border: 4rpx solid #d4d4d8;
   border-top: none;
-  border-bottom-left-radius: 40rpx;
-  border-bottom-right-radius: 40rpx;
-  background: rgba(255, 255, 255, 0.7);
+  border-bottom-left-radius: 44rpx;
+  border-bottom-right-radius: 44rpx;
+  background: rgba(255, 255, 255, 0.06);
   display: flex;
   flex-direction: column-reverse;
-  overflow: hidden;
-  padding-bottom: 4rpx;
+  align-items: center;
+  gap: 6rpx;
+  padding: 10rpx 0;
 }
 
-.liquid-layer {
-  width: 100%;
-  height: 25%;
-  transition: height 180ms ease;
+.liquid-ball {
+  width: 60rpx;
+  height: 60rpx;
+  border-radius: 999rpx;
+  box-shadow: 0 4rpx 10rpx rgba(0, 0, 0, 0.45);
+  transition: transform 150ms ease;
 }
 
-.controls-bar {
-  width: 660rpx;
-  display: flex;
-  gap: 12rpx;
-}
-
-.power-btn {
+.extra-btn {
   flex: 1;
-  background: #0f172a;
-  color: #ffffff;
+  background: #262626;
+  color: #f8fafc;
   font-size: 22rpx;
   font-weight: 700;
-  border-radius: 14rpx;
+  border-radius: 999rpx;
   padding: 14rpx 8rpx;
   border: none;
-}
-
-.power-btn.secondary {
-  background: #e2e8f0;
-  color: #0f172a;
 }
 
 .victory-card {

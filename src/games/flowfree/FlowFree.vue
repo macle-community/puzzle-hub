@@ -15,22 +15,32 @@
           :style="cellStyle(r - 1, c - 1)"
         >
           <view
+            v-if="pipeColorAt(r - 1, c - 1)"
+            class="pipe-core"
+            :style="{
+              backgroundColor: FLOW_COLORS[pipeColorAt(r - 1, c - 1)!],
+              boxShadow: `0 0 12rpx ${FLOW_COLORS[pipeColorAt(r - 1, c - 1)!]}`,
+            }"
+          />
+          <view
             v-if="endpointColor(r - 1, c - 1)"
             class="node-dot"
-            :style="{ backgroundColor: FLOW_COLORS[endpointColor(r - 1, c - 1)!] }"
+            :style="{
+              backgroundColor: FLOW_COLORS[endpointColor(r - 1, c - 1)!],
+              boxShadow: `0 0 16rpx ${FLOW_COLORS[endpointColor(r - 1, c - 1)!]}`,
+            }"
           />
         </view>
       </view>
     </view>
 
-    <view class="controls-bar">
-      <button class="power-btn" @tap="useHint">
-        💡 {{ t("games.flowfree.hint") }}
-      </button>
-      <button class="power-btn secondary" @tap="restartLevel">
-        🔄 {{ t("common.reset") }}
-      </button>
-    </view>
+    <GameControls
+      theme="dark"
+      :show-undo="false"
+      :hint-label="t('games.flowfree.hint')"
+      @hint="useHint"
+      @restart="restartLevel"
+    />
 
     <view v-if="state.solved" class="victory-card">
       <text class="victory-text">🎉 {{ t("common.victory") }}</text>
@@ -48,6 +58,7 @@ import { useWalletStore } from "@/stores/walletStore";
 import { useUserStore } from "@/stores/userStore";
 import { triggerHaptic } from "@/utils/feedback";
 import type { GameHudUpdate } from "@/types/game";
+import GameControls from "@/components/common/GameControls.vue";
 import {
   applyFlowHint,
   createFlowLevel,
@@ -159,13 +170,21 @@ function endpointColor(row: number, col: number): string | null {
   return null;
 }
 
-function cellStyle(row: number, col: number): Record<string, string> {
+function pipeColorAt(row: number, col: number): string | null {
   for (const [color, path] of Object.entries(state.value.paths)) {
     if (path.some((p) => p.row === row && p.col === col)) {
-      return { backgroundColor: `${FLOW_COLORS[color]}38` };
+      return color;
     }
   }
-  return { backgroundColor: "#1E293B" };
+  return null;
+}
+
+function cellStyle(row: number, col: number): Record<string, string> {
+  const color = pipeColorAt(row, col);
+  if (color) {
+    return { backgroundColor: `${FLOW_COLORS[color]}26` };
+  }
+  return { backgroundColor: "#141036" };
 }
 
 function useHint(): void {
@@ -205,13 +224,16 @@ function nextLevel(): void {
   flex-direction: column;
   align-items: center;
   gap: 24rpx;
-  padding-top: 16rpx;
+  padding: 24rpx 16rpx;
+  background: #0c0926;
+  border-radius: 24rpx;
 }
 
 .board {
   width: 640rpx;
   height: 640rpx;
-  background: #0f172a;
+  background: #070518;
+  border: 2px solid #2d2666;
   border-radius: 18rpx;
   padding: 8rpx;
   display: flex;
@@ -232,35 +254,22 @@ function nextLevel(): void {
   display: flex;
   align-items: center;
   justify-content: center;
+  position: relative;
+}
+
+.pipe-core {
+  width: 34%;
+  height: 34%;
+  border-radius: 999rpx;
+  position: absolute;
 }
 
 .node-dot {
-  width: 56%;
-  height: 56%;
+  width: 62%;
+  height: 62%;
   border-radius: 999rpx;
-  box-shadow: 0 2rpx 8rpx rgba(0, 0, 0, 0.35);
-}
-
-.controls-bar {
-  width: 640rpx;
-  display: flex;
-  gap: 14rpx;
-}
-
-.power-btn {
-  flex: 1;
-  background: #0f172a;
-  color: #ffffff;
-  font-size: 24rpx;
-  font-weight: 700;
-  border-radius: 14rpx;
-  padding: 16rpx 10rpx;
-  border: none;
-}
-
-.power-btn.secondary {
-  background: #e2e8f0;
-  color: #0f172a;
+  border: 3rpx solid rgba(255, 255, 255, 0.85);
+  z-index: 2;
 }
 
 .victory-card {

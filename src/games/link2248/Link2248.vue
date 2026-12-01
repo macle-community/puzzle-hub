@@ -36,25 +36,27 @@
       }}
     </text>
 
-    <view class="controls-bar">
+    <GameControls
+      theme="dark"
+      :show-undo="false"
+      :show-hint="false"
+      @restart="restart"
+    >
       <button
-        class="power-btn"
+        class="extra-btn"
         :class="{ active: toolMode === 'swap' }"
         @tap="toggleTool('swap')"
       >
         🔀 {{ t("games.link2248.swap") }}
       </button>
       <button
-        class="power-btn"
+        class="extra-btn"
         :class="{ active: toolMode === 'smash' }"
         @tap="toggleTool('smash')"
       >
         💥 {{ t("games.link2248.smash") }}
       </button>
-      <button class="power-btn secondary" @tap="restart">
-        🔄 {{ t("common.reset") }}
-      </button>
-    </view>
+    </GameControls>
   </view>
 </template>
 
@@ -67,6 +69,7 @@ import { useWalletStore } from "@/stores/walletStore";
 import { useUserStore } from "@/stores/userStore";
 import { triggerHaptic } from "@/utils/feedback";
 import type { GameHudUpdate } from "@/types/game";
+import GameControls from "@/components/common/GameControls.vue";
 import {
   canExtendChain,
   commitChain2248,
@@ -103,15 +106,15 @@ let dailyClaimed = false;
 const previewSum = computed(() => previewChainResult(state.value.grid, chain.value));
 
 const TILE_COLORS: Record<number, string> = {
-  2: "#3B82F6",
-  4: "#10B981",
-  8: "#F59E0B",
-  16: "#EC4899",
-  32: "#8B5CF6",
-  64: "#EF4444",
-  128: "#06B6D4",
-  256: "#84CC16",
-  512: "#F97316",
+  2: "#E24A4A",
+  4: "#F5A623",
+  8: "#2D9CDB",
+  16: "#8BC34A",
+  32: "#A16D58",
+  64: "#6FCF97",
+  128: "#7E57C2",
+  256: "#C62828",
+  512: "#FB8C00",
   1024: "#6366F1",
   2048: "#EAB308",
 };
@@ -270,10 +273,13 @@ function restart(): void {
   flex-direction: column;
   align-items: center;
   gap: 16rpx;
+  background: #1e1e1e;
+  padding: 20rpx 12rpx;
+  border-radius: 24rpx;
 }
 
 .preview-pill {
-  background: #0f172a;
+  background: #2d2d2d;
   color: #fbbf24;
   padding: 6rpx 24rpx;
   border-radius: 999rpx;
@@ -286,26 +292,30 @@ function restart(): void {
 }
 
 .board {
-  width: 560rpx;
+  width: 580rpx;
   height: 760rpx;
-  background: #1e293b;
+  background: #1e1e1e;
   border-radius: 20rpx;
   padding: 12rpx;
   display: flex;
   flex-direction: column;
-  gap: 10rpx;
+  gap: 8rpx;
   touch-action: none;
 }
 
 .grid-row {
   flex: 1;
   display: flex;
-  gap: 10rpx;
+  gap: 8rpx;
+}
+
+.grid-row:nth-child(even) {
+  padding-left: 20rpx;
 }
 
 .tile {
   flex: 1;
-  border-radius: 16rpx;
+  clip-path: polygon(25% 4%, 75% 4%, 98% 50%, 75% 96%, 25% 96%, 2% 50%);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -313,8 +323,8 @@ function restart(): void {
 }
 
 .tile.chained {
-  transform: scale(1.08);
-  border: 4rpx solid #ffffff;
+  transform: scale(1.12);
+  filter: brightness(1.2);
 }
 
 .tile.swapSelected {
@@ -336,29 +346,18 @@ function restart(): void {
   border-radius: 999rpx;
 }
 
-.controls-bar {
-  width: 640rpx;
-  display: flex;
-  gap: 12rpx;
-}
-
-.power-btn {
+.extra-btn {
   flex: 1;
-  background: #0f172a;
+  background: #262626;
   color: #ffffff;
   font-size: 22rpx;
   font-weight: 700;
-  border-radius: 14rpx;
+  border-radius: 999rpx;
   padding: 14rpx 8rpx;
   border: none;
 }
 
-.power-btn.active {
+.extra-btn.active {
   background: #dc2626;
-}
-
-.power-btn.secondary {
-  background: #e2e8f0;
-  color: #0f172a;
 }
 </style>

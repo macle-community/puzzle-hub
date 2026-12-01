@@ -7,11 +7,12 @@
           :key="cIdx"
           class="cell"
           :class="{
+            filledWood: cell !== null,
             ghostValid: isGhostCell(rIdx, cIdx) && ghostValid,
             ghostInvalid: isGhostCell(rIdx, cIdx) && !ghostValid,
             bombTarget: bombMode,
           }"
-          :style="{ backgroundColor: cell || '#E2E8F0' }"
+          :style="{ backgroundColor: cell ? '#F3D5A5' : '#4A2511' }"
           @tap="onCellTap(rIdx, cIdx)"
         />
       </view>
@@ -54,21 +55,22 @@
       </view>
     </view>
 
-    <view class="controls-bar">
-      <button class="power-btn" @tap="useRefresh">
+    <GameControls
+      :show-undo="false"
+      :show-hint="false"
+      @restart="restart"
+    >
+      <button class="extra-btn" @tap="useRefresh">
         🔀 {{ t("games.block1010.refresh") }}
       </button>
       <button
-        class="power-btn"
+        class="extra-btn"
         :class="{ active: bombMode }"
         @tap="bombMode = !bombMode"
       >
         💣 {{ t("games.block1010.bomb") }}
       </button>
-      <button class="power-btn secondary" @tap="restart">
-        🔄 {{ t("common.reset") }}
-      </button>
-    </view>
+    </GameControls>
 
     <view v-if="state.gameOver" class="gameover-card">
       <text class="gameover-title">{{ t("common.gameOver") }}</text>
@@ -86,6 +88,7 @@ import { useWalletStore } from "@/stores/walletStore";
 import { useUserStore } from "@/stores/userStore";
 import { triggerHaptic } from "@/utils/feedback";
 import type { GameHudUpdate } from "@/types/game";
+import GameControls from "@/components/common/GameControls.vue";
 import {
   BOARD_SIZE,
   bomb3x3_1010,
@@ -275,12 +278,16 @@ function restart(): void {
   flex-direction: column;
   align-items: center;
   gap: 18rpx;
+  background: linear-gradient(160deg, #b87333 0%, #8b5a2b 100%);
+  padding: 20rpx 14rpx;
+  border-radius: 24rpx;
 }
 
 .board {
   width: 640rpx;
   height: 640rpx;
-  background: #cbd5e1;
+  background: #33180a;
+  border: 6rpx solid #6b3e1b;
   border-radius: 16rpx;
   padding: 8rpx;
   display: flex;
@@ -298,6 +305,11 @@ function restart(): void {
   flex: 1;
   border-radius: 6rpx;
   transition: background-color 100ms ease;
+}
+
+.cell.filledWood {
+  box-shadow: inset 0 2rpx 4rpx rgba(255, 255, 255, 0.7),
+    inset 0 -3rpx 4rpx rgba(139, 90, 43, 0.55);
 }
 
 .cell.ghostValid {
@@ -362,13 +374,7 @@ function restart(): void {
   border-radius: 4rpx;
 }
 
-.controls-bar {
-  width: 640rpx;
-  display: flex;
-  gap: 12rpx;
-}
-
-.power-btn {
+.extra-btn {
   flex: 1;
   background: #0f172a;
   color: #ffffff;
@@ -379,13 +385,8 @@ function restart(): void {
   border: none;
 }
 
-.power-btn.active {
+.extra-btn.active {
   background: #dc2626;
-}
-
-.power-btn.secondary {
-  background: #e2e8f0;
-  color: #0f172a;
 }
 
 .gameover-card {

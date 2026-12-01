@@ -30,6 +30,13 @@
         @need-coins="showShopModal = true"
         @daily-complete="onDailyComplete"
       />
+      <WoodBlock
+        v-else-if="gameId === 'woodblock'"
+        :is-daily="isDaily"
+        @hud-update="onHudUpdate"
+        @need-coins="showShopModal = true"
+        @daily-complete="onDailyComplete"
+      />
       <FlowFree
         v-else-if="gameId === 'flowfree'"
         :is-daily="isDaily"
@@ -53,6 +60,41 @@
       />
       <Nonogram
         v-else-if="gameId === 'nonogram'"
+        :is-daily="isDaily"
+        @hud-update="onHudUpdate"
+        @need-coins="showShopModal = true"
+        @daily-complete="onDailyComplete"
+      />
+      <SumBreak
+        v-else-if="gameId === 'sumbreak'"
+        :is-daily="isDaily"
+        @hud-update="onHudUpdate"
+        @need-coins="showShopModal = true"
+        @daily-complete="onDailyComplete"
+      />
+      <Tango
+        v-else-if="gameId === 'tango'"
+        :is-daily="isDaily"
+        @hud-update="onHudUpdate"
+        @need-coins="showShopModal = true"
+        @daily-complete="onDailyComplete"
+      />
+      <WordPath
+        v-else-if="gameId === 'wordpath'"
+        :is-daily="isDaily"
+        @hud-update="onHudUpdate"
+        @need-coins="showShopModal = true"
+        @daily-complete="onDailyComplete"
+      />
+      <Wordle
+        v-else-if="gameId === 'wordle'"
+        :is-daily="isDaily"
+        @hud-update="onHudUpdate"
+        @need-coins="showShopModal = true"
+        @daily-complete="onDailyComplete"
+      />
+      <Zip
+        v-else-if="gameId === 'zip'"
         :is-daily="isDaily"
         @hud-update="onHudUpdate"
         @need-coins="showShopModal = true"
@@ -87,10 +129,16 @@ import CoinShopModal from "@/components/shop/CoinShopModal.vue";
 import Game2048 from "@/games/g2048/Game2048.vue";
 import WaterSort from "@/games/watersort/WaterSort.vue";
 import Block1010 from "@/games/block1010/Block1010.vue";
+import WoodBlock from "@/games/woodblock/WoodBlock.vue";
 import FlowFree from "@/games/flowfree/FlowFree.vue";
 import TenCrush from "@/games/tencrush/TenCrush.vue";
 import Link2248 from "@/games/link2248/Link2248.vue";
 import Nonogram from "@/games/nonogram/Nonogram.vue";
+import SumBreak from "@/games/sumbreak/SumBreak.vue";
+import Tango from "@/games/tango/Tango.vue";
+import WordPath from "@/games/wordpath/WordPath.vue";
+import Wordle from "@/games/wordle/Wordle.vue";
+import Zip from "@/games/zip/Zip.vue";
 
 const { t } = useI18n();
 const progressStore = useProgressStore();

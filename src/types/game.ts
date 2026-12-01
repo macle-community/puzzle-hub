@@ -1,14 +1,20 @@
 /**
- * Canonical identifiers for the 7 puzzle games in Ethio Puzzle Hub.
+ * Canonical identifiers for the 13 puzzle games in Ethio Puzzle Hub.
  */
 export type GameId =
   | "g2048"
   | "watersort"
   | "block1010"
+  | "woodblock"
   | "flowfree"
   | "tencrush"
   | "link2248"
-  | "nonogram";
+  | "nonogram"
+  | "sumbreak"
+  | "tango"
+  | "wordpath"
+  | "wordle"
+  | "zip";
 
 /**
  * Metadata descriptor for registering a game in the lobby and play wrapper.

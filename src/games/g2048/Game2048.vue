@@ -22,21 +22,21 @@
       🔨 {{ t("games.g2048.hammerPrompt") }}
     </text>
 
-    <view class="controls-bar">
-      <button class="power-btn" :disabled="state.history.length === 0" @tap="useUndo">
-        ↩️ {{ t("games.g2048.undo") }}
-      </button>
+    <GameControls
+      :show-hint="false"
+      :undo-disabled="state.history.length === 0"
+      :undo-label="t('games.g2048.undo')"
+      @undo="useUndo"
+      @restart="restart"
+    >
       <button
-        class="power-btn"
+        class="extra-btn"
         :class="{ active: hammerMode }"
         @tap="hammerMode = !hammerMode"
       >
         🔨 {{ t("games.g2048.hammer") }}
       </button>
-      <button class="power-btn secondary" @tap="restart">
-        🔄 {{ t("common.reset") }}
-      </button>
-    </view>
+    </GameControls>
 
     <!-- Directional fallback buttons for desktop/accessibility -->
     <view class="dpad">
@@ -64,6 +64,7 @@ import { useWalletStore } from "@/stores/walletStore";
 import { useUserStore } from "@/stores/userStore";
 import { triggerHaptic } from "@/utils/feedback";
 import type { GameHudUpdate } from "@/types/game";
+import GameControls from "@/components/common/GameControls.vue";
 import {
   createInitial2048State,
   hammerTile2048,
@@ -260,13 +261,7 @@ function restart(): void {
   border-radius: 999rpx;
 }
 
-.controls-bar {
-  width: 660rpx;
-  display: flex;
-  gap: 12rpx;
-}
-
-.power-btn {
+.extra-btn {
   flex: 1;
   background: #0f172a;
   color: #ffffff;
@@ -277,13 +272,8 @@ function restart(): void {
   border: none;
 }
 
-.power-btn.active {
+.extra-btn.active {
   background: #dc2626;
-}
-
-.power-btn.secondary {
-  background: #e2e8f0;
-  color: #0f172a;
 }
 
 .dpad {

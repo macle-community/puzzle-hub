@@ -1,7 +1,7 @@
 {
   "app": {
     "title": "Ethio Puzzle Hub",
-    "subtitle": "7-in-1 Ethical Logic & Number Suite",
+    "subtitle": "13-in-1 Ethical Logic & Number Suite",
     "allAges": "All Ages (3+)"
   },
   "common": {
@@ -15,6 +15,8 @@
     "cancel": "Cancel",
     "close": "Close",
     "back": "Back",
+    "undo": "Undo",
+    "hint": "Hint",
     "reset": "Restart",
     "play": "Play",
     "completed": "Completed",
@@ -129,6 +131,20 @@
       "tut2": "Complete full rows or columns to clear them and score combos.",
       "tut3": "Game ends when no remaining piece can fit on the board."
     },
+    "woodblock": {
+      "title": "Wood Block Puzzle",
+      "subtitle": "Fit wooden blocks into the target frame",
+      "tag": "Timed Tangram",
+      "time": "TIME",
+      "hint": "Hint (20)",
+      "timeBoost": "+30s (15)",
+      "timeUp": "Time's Up!",
+      "levelsBtn": "Levels",
+      "levelsTitle": "Select Level (1–10)",
+      "tut1": "Drag or tap any wooden piece to place it inside the recessed dark-wood frame.",
+      "tut2": "Tap a placed piece on the board to pick it back up if you need to adjust.",
+      "tut3": "Fill 100% of the recessed cavity before the timer runs out."
+    },
     "flowfree": {
       "title": "Flow Free",
       "subtitle": "Connect color pairs & fill the grid",
@@ -173,6 +189,58 @@
       "tut1": "Use row and column numbers to deduce which cells are filled.",
       "tut2": "Switch between Fill Mode and Mark-X Mode at the bottom.",
       "tut3": "Avoid 3 mistakes (Hearts) to reveal the hidden cultural pixel art!"
+    },
+    "sumbreak": {
+      "title": "SumBreak",
+      "subtitle": "Merge growing number bubbles",
+      "tag": "Bubble Merge",
+      "undo": "Undo (10)",
+      "hint": "Hint (15)",
+      "tut1": "Swipe Up, Down, Left, or Right to slide number bubbles.",
+      "tut2": "Identical bubbles collide and merge into bigger, larger-radius bubbles.",
+      "tut3": "Reach 512, 1024, and beyond without filling the board!"
+    },
+    "tango": {
+      "title": "Tango",
+      "subtitle": "Balance Suns & Moons with = and × clues",
+      "tag": "Binary Logic",
+      "undo": "Undo (10)",
+      "hint": "Hint (15)",
+      "tut1": "Tap cells to cycle Empty → Sun 🟠 → Moon 🌙.",
+      "tut2": "No more than 2 matching symbols next to each other; each row & column has 3 of each.",
+      "tut3": "Cells with = must match; cells with × must be opposite."
+    },
+    "wordpath": {
+      "title": "Word Path",
+      "subtitle": "Trace hidden words across the letter grid",
+      "tag": "Word Connect",
+      "undo": "Undo (10)",
+      "hint": "Hint (15)",
+      "tut1": "Drag across adjacent letters to spell each word in the list below.",
+      "tut2": "Paths can turn horizontally or vertically without overlapping.",
+      "tut3": "Find all target words to clear the stage!"
+    },
+    "wordle": {
+      "title": "Wordle",
+      "subtitle": "Guess the hidden word in 6 tries (EN / አማ)",
+      "tag": "EN & Amharic",
+      "hint": "Reveal Letter (15)",
+      "enter": "ENTER",
+      "dailyMode": "Daily Word",
+      "levelsMode": "Levels",
+      "tut1": "Guess the 5-letter (or 4-Fidel Amharic) word in 6 attempts.",
+      "tut2": "Green = right spot, Yellow = in word, Gray = not in word.",
+      "tut3": "Switch between English and Amharic (አማርኛ) anytime!"
+    },
+    "zip": {
+      "title": "Zip",
+      "subtitle": "Connect 1→N in order & fill every cell",
+      "tag": "Hamiltonian Path",
+      "undo": "Undo (10)",
+      "hint": "Hint (15)",
+      "tut1": "Start at 1 and drag a continuous path through every cell.",
+      "tut2": "Visit numbered checkpoints (1, 2, 3...) in exact ascending order.",
+      "tut3": "Reach the final number while occupying 100% of the board!"
     }
   }
 }

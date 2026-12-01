@@ -20,17 +20,16 @@
       </view>
     </scroll-view>
 
-    <view class="controls-bar">
-      <button class="power-btn" @tap="onAppendTap">
+    <GameControls
+      :show-undo="false"
+      :hint-label="t('games.tencrush.hint')"
+      @hint="useHint"
+      @restart="restart"
+    >
+      <button class="extra-btn" @tap="onAppendTap">
         ➕ {{ t("games.tencrush.append") }} ({{ state.freeAppendsLeft }})
       </button>
-      <button class="power-btn" @tap="useHint">
-        💡 {{ t("games.tencrush.hint") }}
-      </button>
-      <button class="power-btn secondary" @tap="restart">
-        🔄 {{ t("common.reset") }}
-      </button>
-    </view>
+    </GameControls>
 
     <view v-if="state.cleared" class="victory-card">
       <text class="victory-text">🎉 {{ t("common.victory") }}</text>
@@ -48,6 +47,7 @@ import { useWalletStore } from "@/stores/walletStore";
 import { useUserStore } from "@/stores/userStore";
 import { triggerHaptic } from "@/utils/feedback";
 import type { GameHudUpdate } from "@/types/game";
+import GameControls from "@/components/common/GameControls.vue";
 import {
   appendRemainingTenCrush,
   createTenCrushStage,
@@ -242,13 +242,7 @@ function nextStage(): void {
   color: #0f172a;
 }
 
-.controls-bar {
-  width: 660rpx;
-  display: flex;
-  gap: 12rpx;
-}
-
-.power-btn {
+.extra-btn {
   flex: 1;
   background: #0f172a;
   color: #ffffff;
@@ -257,11 +251,6 @@ function nextStage(): void {
   border-radius: 14rpx;
   padding: 14rpx 8rpx;
   border: none;
-}
-
-.power-btn.secondary {
-  background: #e2e8f0;
-  color: #0f172a;
 }
 
 .victory-card {

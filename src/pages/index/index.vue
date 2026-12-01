@@ -346,12 +346,15 @@ function goProfile(): void {
 
 .game-grid {
   display: flex;
+  flex-direction: row;
   flex-wrap: wrap;
-  gap: 18rpx;
+  justify-content: space-between;
 }
 
 .game-card {
-  width: calc(50% - 9rpx);
+  width: 48.5%;
+  margin-bottom: 18rpx;
+  box-sizing: border-box;
   background: #ffffff;
   border: 1px solid #e2e8f0;
   border-radius: 22rpx;
