@@ -9,7 +9,14 @@
       </text>
     </view>
 
-    <view id="ff-board" class="board">
+    <view
+      id="ff-board"
+      class="board"
+      @touchstart="onTouchStart"
+      @touchmove.stop.prevent="onTouchMove"
+      @touchend="onTouchEnd"
+      @touchcancel="onTouchEnd"
+    >
       <view
         v-for="(row, rIdx) in boardCells"
         :key="rIdx"
@@ -17,7 +24,7 @@
       >
         <view
           v-for="(cell, cIdx) in row"
-          :key="cIdx"
+          :key="`${rIdx}-${cIdx}`"
           class="cell"
           :class="cell.tintClass"
           @tap="onCellTap(cell.row, cell.col)"
@@ -74,7 +81,7 @@
 </template>
 
 <script setup lang="ts">
-import { computed, onMounted, ref } from "vue";
+import { computed, getCurrentInstance, onMounted, ref } from "vue";
 import { useI18n } from "vue-i18n";
 import { POWERUP_COSTS } from "@/constants/catalog";
 import { useProgressStore } from "@/stores/progressStore";
@@ -114,6 +121,29 @@ const userStore = useUserStore();
 
 const state = ref<FlowFreeState>(createFlowLevel(1));
 const activeColor = ref<string | null>(null);
+const instance = getCurrentInstance();
+let boardRect: { left: number; top: number; width: number; height: number } | null = null;
+let dragMoved = false;
+let lastDragEndAt = 0;
+let pointerStartPoint: { x: number; y: number } | null = null;
+let dragStarted = false;
+
+function measureBoard(): void {
+  const query = uni.createSelectorQuery().in(instance?.proxy);
+  query
+    .select("#ff-board")
+    .boundingClientRect((rect) => {
+      if (rect && !Array.isArray(rect) && rect.width) {
+        boardRect = {
+          left: rect.left ?? 0,
+          top: rect.top ?? 0,
+          width: rect.width,
+          height: rect.height || rect.width,
+        };
+      }
+    })
+    .exec();
+}
 
 const boardCells = computed(() => {
   const size = state.value.size;
@@ -157,7 +187,91 @@ onMounted(() => {
     state.value = saved;
   }
   syncHudAndSave();
+  setTimeout(measureBoard, 150);
 });
+
+function coordFromPoint(clientX: number, clientY: number): Point | null {
+  if (!boardRect) return null;
+  const cellW = boardRect.width / state.value.size;
+  const cellH = boardRect.height / state.value.size;
+  const col = Math.floor((clientX - boardRect.left) / cellW);
+  const row = Math.floor((clientY - boardRect.top) / cellH);
+  if (row < 0 || row >= state.value.size || col < 0 || col >= state.value.size) {
+    return null;
+  }
+  return { row, col };
+}
+
+function pointFromTouch(e: TouchEvent): { x: number; y: number } | null {
+  const touch = e.touches?.[0] || e.changedTouches?.[0];
+  if (!touch) return null;
+  return { x: touch.clientX, y: touch.clientY };
+}
+
+function handlePointerStart(pt: { x: number; y: number } | null): void {
+  if (!pt || state.value.solved) return;
+  dragMoved = false;
+  dragStarted = false;
+  pointerStartPoint = pt;
+}
+
+function handlePointerMove(pt: { x: number; y: number } | null): void {
+  if (!pt || state.value.solved) return;
+  if (!dragStarted && pointerStartPoint) {
+    const dx = pt.x - pointerStartPoint.x;
+    const dy = pt.y - pointerStartPoint.y;
+    if (Math.abs(dx) + Math.abs(dy) < 8) return;
+    dragStarted = true;
+    const startCell = coordFromPoint(pointerStartPoint.x, pointerStartPoint.y);
+    if (startCell) {
+      const res = startFlowPath(state.value, startCell);
+      if (res.activeColor) {
+        state.value = res.state;
+        activeColor.value = res.activeColor;
+      }
+    }
+  }
+  if (!activeColor.value) return;
+  const cell = coordFromPoint(pt.x, pt.y);
+  if (!cell) return;
+  if (stepAlongLine(activeColor.value, cell)) {
+    dragMoved = true;
+    if (isPairConnected(state.value, activeColor.value)) {
+      activeColor.value = null;
+    }
+    if (state.value.solved) {
+      triggerHaptic(userStore.hapticEnabled);
+      syncHudAndSave();
+      emit("daily-complete");
+    }
+  }
+}
+
+function handlePointerEnd(): void {
+  pointerStartPoint = null;
+  dragStarted = false;
+  if (dragMoved) {
+    lastDragEndAt = Date.now();
+    dragMoved = false;
+    if (activeColor.value && isPairConnected(state.value, activeColor.value)) {
+      activeColor.value = null;
+    }
+    syncHudAndSave();
+  }
+}
+
+function onTouchStart(e: TouchEvent): void {
+  measureBoard();
+  handlePointerStart(pointFromTouch(e));
+}
+
+function onTouchMove(e: TouchEvent): void {
+  handlePointerMove(pointFromTouch(e));
+}
+
+function onTouchEnd(): void {
+  handlePointerEnd();
+}
 
 function stepAlongLine(color: string, target: Point): boolean {
   const path = state.value.paths[color] || [];
@@ -201,7 +315,9 @@ function stepAlongLine(color: string, target: Point): boolean {
 }
 
 function onCellTap(row: number, col: number): void {
-  if (state.value.solved) return;
+  if (state.value.solved || Date.now() - lastDragEndAt < 300) {
+    return;
+  }
   const pt = { row, col };
 
   if (activeColor.value) {
@@ -214,6 +330,19 @@ function onCellTap(row: number, col: number): void {
         emit("daily-complete");
       }
       syncHudAndSave();
+      return;
+    }
+
+    // Do not wipe an in-progress path when tapping its own endpoint (e.g., unreachable diagonal)
+    // or an unreachable empty cell.
+    const tappedEp = endpointColor(row, col);
+    if (tappedEp === activeColor.value) {
+      if ((state.value.paths[activeColor.value] || []).length <= 1) {
+        activeColor.value = null;
+      }
+      return;
+    }
+    if (!tappedEp && !pipeConnectionsAt(row, col).color) {
       return;
     }
   }
@@ -277,12 +406,14 @@ function restartLevel(): void {
   activeColor.value = null;
   state.value = createFlowLevel(state.value.level);
   syncHudAndSave();
+  setTimeout(measureBoard, 150);
 }
 
 function nextLevel(): void {
   activeColor.value = null;
   state.value = createFlowLevel(state.value.level + 1);
   syncHudAndSave();
+  setTimeout(measureBoard, 150);
 }
 </script>
 
