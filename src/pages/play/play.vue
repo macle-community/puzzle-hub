@@ -104,7 +104,10 @@
 
     <TutorialModal
       :visible="showTutorial"
-      :game="activeGame"
+      :icon="activeGame.icon"
+      :title="t(activeGame.titleKey)"
+      :subtitle="t(activeGame.subtitleKey)"
+      :steps="activeGame.tutorialKeys.map((key) => t(key))"
       @close="showTutorial = false"
     />
 

@@ -79,12 +79,30 @@
     "openFullStore": "Open Full Store",
     "purchaseSuccess": "Purchase completed!",
     "skus": {
-      "COIN_50": { "name": "Starter Pouch", "desc": "50 Universal Puzzle Coins" },
-      "COIN_150": { "name": "Value Pack", "desc": "150 Universal Puzzle Coins (+25% Bonus)" },
-      "COIN_500": { "name": "Master Chest", "desc": "500 Universal Puzzle Coins (+40% Bonus)" },
-      "VIP_DAILY": { "name": "24-Hour VIP Pass", "desc": "10 Free Hints/Undos for 24 Hours" },
-      "VIP_WEEKLY": { "name": "Weekly VIP Pass", "desc": "15 Free Hints/Undos Daily for 7 Days" },
-      "VIP_MONTHLY": { "name": "Monthly VIP Pass", "desc": "Unlimited Hints/Undos for 30 Days" }
+      "COIN_50": {
+        "name": "Starter Pouch",
+        "desc": "50 Universal Puzzle Coins"
+      },
+      "COIN_150": {
+        "name": "Value Pack",
+        "desc": "150 Universal Puzzle Coins (+25% Bonus)"
+      },
+      "COIN_500": {
+        "name": "Master Chest",
+        "desc": "500 Universal Puzzle Coins (+40% Bonus)"
+      },
+      "VIP_DAILY": {
+        "name": "24-Hour VIP Pass",
+        "desc": "10 Free Hints/Undos for 24 Hours"
+      },
+      "VIP_WEEKLY": {
+        "name": "Weekly VIP Pass",
+        "desc": "15 Free Hints/Undos Daily for 7 Days"
+      },
+      "VIP_MONTHLY": {
+        "name": "Monthly VIP Pass",
+        "desc": "Unlimited Hints/Undos for 30 Days"
+      }
     }
   },
   "profile": {

@@ -1,24 +1,24 @@
 <template>
-  <view v-if="visible" class="modal-backdrop" @tap.self="emit('close')">
-    <view class="modal-card">
+  <view v-if="visible" class="modal-backdrop" @tap="emit('close')">
+    <view class="modal-card" @tap.stop>
       <view class="header-row">
-        <text class="game-icon">{{ game.icon }}</text>
+        <text class="game-icon">{{ icon }}</text>
         <view>
           <text class="modal-title">{{ t("hud.howToPlay") }}</text>
-          <text class="game-name">{{ t(game.titleKey) }}</text>
+          <text class="game-name">{{ title }} · {{ subtitle }}</text>
         </view>
       </view>
 
       <view class="steps-list">
         <view
-          v-for="(key, idx) in game.tutorialKeys"
-          :key="key"
+          v-for="(stepText, idx) in steps"
+          :key="idx"
           class="step-item"
         >
           <view class="step-num">
             <text class="step-num-text">{{ idx + 1 }}</text>
           </view>
-          <text class="step-text">{{ t(key) }}</text>
+          <text class="step-text">{{ stepText }}</text>
         </view>
       </view>
 
@@ -31,11 +31,13 @@
 
 <script setup lang="ts">
 import { useI18n } from "vue-i18n";
-import type { GameDescriptor } from "@/types/game";
 
 defineProps<{
   visible: boolean;
-  game: GameDescriptor;
+  icon: string;
+  title: string;
+  subtitle: string;
+  steps: string[];
 }>();
 
 const emit = defineEmits<{
