@@ -22,12 +22,18 @@ function fixMacleGlobalShadowing(): Plugin {
   };
 }
 
+const isMacle = process.env.UNI_CUSTOM_PLATFORM === "mp-macle";
+
 export default defineConfig({
   plugins: [
     uni(),
-    uniMacle({
-      isAutoOpenReport: false,
-    }),
-    fixMacleGlobalShadowing(),
+    ...(isMacle
+      ? [
+          uniMacle({
+            isAutoOpenReport: false,
+          }),
+          fixMacleGlobalShadowing(),
+        ]
+      : []),
   ],
 });

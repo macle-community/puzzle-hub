@@ -19,15 +19,17 @@
     >
       <view
         v-for="(row, rIdx) in boardCells"
-        :key="rIdx"
+        :key="`${state.size}-${rIdx}`"
         class="grid-row"
       >
         <view
           v-for="(cell, cIdx) in row"
-          :key="`${rIdx}-${cIdx}`"
+          :key="`${state.size}-${rIdx}-${cIdx}`"
           class="cell"
           :class="cell.tintClass"
-          @tap="onCellTap(cell.row, cell.col)"
+          :data-row="cell.row"
+          :data-col="cell.col"
+          @tap="onBoardCellTap"
         >
           <view
             v-if="cell.pipeColor && cell.hasUp"
@@ -248,9 +250,10 @@ function handlePointerMove(pt: { x: number; y: number } | null): void {
 }
 
 function handlePointerEnd(): void {
+  const didStartOrMove = dragStarted || dragMoved;
   pointerStartPoint = null;
   dragStarted = false;
-  if (dragMoved) {
+  if (didStartOrMove) {
     lastDragEndAt = Date.now();
     dragMoved = false;
     if (activeColor.value && isPairConnected(state.value, activeColor.value)) {
@@ -312,6 +315,13 @@ function stepAlongLine(color: string, target: Point): boolean {
     state.value = cur;
   }
   return moved;
+}
+
+function onBoardCellTap(e: { currentTarget?: { dataset?: { row?: unknown; col?: unknown } } }): void {
+  const row = Number(e?.currentTarget?.dataset?.row);
+  const col = Number(e?.currentTarget?.dataset?.col);
+  if (!Number.isFinite(row) || !Number.isFinite(col)) return;
+  onCellTap(row, col);
 }
 
 function onCellTap(row: number, col: number): void {

@@ -7,6 +7,8 @@
   "scripts": {
     "dev:macle": "NODE_OPTIONS='--require ./scripts/os-patch.cjs' uni-macle",
     "build:macle": "NODE_OPTIONS='--require ./scripts/os-patch.cjs' uni-macle build",
+    "dev:weixin": "NODE_OPTIONS='--require ./scripts/os-patch.cjs' uni -p mp-weixin",
+    "build:weixin": "NODE_OPTIONS='--require ./scripts/os-patch.cjs' uni build -p mp-weixin",
     "dev:h5": "NODE_OPTIONS='--require ./scripts/os-patch.cjs' uni",
     "build:h5": "NODE_OPTIONS='--require ./scripts/os-patch.cjs' uni build",
     "type-check": "vue-tsc --noEmit",
