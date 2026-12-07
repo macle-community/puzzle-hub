@@ -7,6 +7,7 @@
   "scripts": {
     "dev:macle": "NODE_OPTIONS='--require ./scripts/os-patch.cjs' uni-macle",
     "build:macle": "NODE_OPTIONS='--require ./scripts/os-patch.cjs' uni-macle build",
+    "build:macle-web": "NODE_OPTIONS='--require ./scripts/os-patch.cjs' uniapp-macle-web",
     "dev:weixin": "NODE_OPTIONS='--require ./scripts/os-patch.cjs' uni -p mp-weixin",
     "build:weixin": "NODE_OPTIONS='--require ./scripts/os-patch.cjs' uni build -p mp-weixin",
     "dev:h5": "NODE_OPTIONS='--require ./scripts/os-patch.cjs' uni",
@@ -41,7 +42,8 @@
     "@dcloudio/uni-cli-shared": "3.0.0-5030420261029002",
     "@dcloudio/uni-stacktracey": "3.0.0-5030420261029002",
     "@dcloudio/vite-plugin-uni": "3.0.0-5030420261029002",
-    "@macle/uni-mp": "file:../uni-mp-macle",
+    "@macle-community/uni-mp": "^1.0.1-beta.0",
+    "@macle-community/uniapp-macle-web": "^1.0.0",
     "@vue/runtime-core": "^3.4.21",
     "@vue/tsconfig": "^0.1.3",
     "typescript": "^4.9.4",
