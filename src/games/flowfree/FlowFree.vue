@@ -10,13 +10,13 @@
     </view>
 
     <view
-      id="ff-board"
-      class="board"
-      @touchstart="onTouchStart"
-      @touchmove.stop.prevent="onTouchMove"
-      @touchend="onTouchEnd"
-      @touchcancel="onTouchEnd"
-    >
+  id="ff-board"
+  class="board"
+  @touchstart="onTouchStart"
+  @touchmove="onTouchMove"
+  @touchend="onTouchEnd"
+  @touchcancel="onTouchEnd"
+>
       <view
         v-for="(row, rIdx) in boardCells"
         :key="`${state.size}-${rIdx}`"
@@ -131,18 +131,24 @@ let pointerStartPoint: { x: number; y: number } | null = null;
 let dragStarted = false;
 
 function measureBoard(): void {
-  const query = uni.createSelectorQuery().in(instance?.proxy);
+  const query = uni.createSelectorQuery();
+
   query
     .select("#ff-board")
     .boundingClientRect((rect) => {
-      if (rect && !Array.isArray(rect) && rect.width) {
-        boardRect = {
-          left: rect.left ?? 0,
-          top: rect.top ?? 0,
-          width: rect.width,
-          height: rect.height || rect.width,
-        };
+      if (!rect || Array.isArray(rect) || !rect.width || !rect.height) {
+        console.warn("[FlowFree] Board measurement failed");
+        return;
       }
+
+      boardRect = {
+        left: rect.left ?? 0,
+        top: rect.top ?? 0,
+        width: rect.width,
+        height: rect.height,
+      };
+
+      console.log("[FlowFree] Board measured:", boardRect);
     })
     .exec();
 }
@@ -264,18 +270,32 @@ function handlePointerEnd(): void {
 }
 
 function onTouchStart(e: TouchEvent): void {
-  measureBoard();
-  handlePointerStart(pointFromTouch(e));
+  const touch = e.touches?.[0];
+  if (!touch) return;
+
+  if (!boardRect) {
+    measureBoard();
+  }
+
+  handlePointerStart({
+    x: touch.clientX,
+    y: touch.clientY,
+  });
 }
 
 function onTouchMove(e: TouchEvent): void {
-  handlePointerMove(pointFromTouch(e));
+  const touch = e.touches?.[0];
+  if (!touch) return;
+
+  handlePointerMove({
+    x: touch.clientX,
+    y: touch.clientY,
+  });
 }
 
 function onTouchEnd(): void {
   handlePointerEnd();
 }
-
 function stepAlongLine(color: string, target: Point): boolean {
   const path = state.value.paths[color] || [];
   if (path.length === 0) return false;
