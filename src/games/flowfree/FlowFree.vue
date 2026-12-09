@@ -131,7 +131,7 @@ let pointerStartPoint: { x: number; y: number } | null = null;
 let dragStarted = false;
 
 function measureBoard(): void {
-  const query = uni.createSelectorQuery();
+  const query = uni.createSelectorQuery().in(instance?.proxy);
 
   query
     .select("#ff-board")
