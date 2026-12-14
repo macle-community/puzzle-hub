@@ -187,6 +187,34 @@ export const GAME_REGISTRY: readonly GameDescriptor[] = [
       "games.zip.tut3",
     ],
   },
+  {
+    id: "arrowflow",
+    icon: "🏹",
+    accentColor: "#4F46E5",
+    badgeColor: "#EDE9FE",
+    titleKey: "games.arrowflow.title",
+    subtitleKey: "games.arrowflow.subtitle",
+    tagKey: "games.arrowflow.tag",
+    tutorialKeys: [
+      "games.arrowflow.tut1",
+      "games.arrowflow.tut2",
+      "games.arrowflow.tut3",
+    ],
+  },
+  {
+    id: "arrowescape",
+    icon: "🏹",
+    accentColor: "#EF4444",
+    badgeColor: "#FECACA",
+    titleKey: "games.arrowescape.title",
+    subtitleKey: "games.arrowescape.subtitle",
+    tagKey: "games.arrowescape.tag",
+    tutorialKeys: [
+      "games.arrowescape.tut1",
+      "games.arrowescape.tut2",
+      "games.arrowescape.tut3",
+    ],
+  },
 ] as const;
 
 export const GAME_MAP: Record<GameId, GameDescriptor> = GAME_REGISTRY.reduce(

@@ -259,6 +259,24 @@
       "tut1": "Start at 1 and drag a continuous path through every cell.",
       "tut2": "Visit numbered checkpoints (1, 2, 3...) in exact ascending order.",
       "tut3": "Reach the final number while occupying 100% of the board!"
+    },
+    "arrowflow": {
+      "title": "Arrow Flow",
+      "subtitle": "Trace the arrows to fill the grid",
+      "tag": "Arrow Path",
+      "hint": "Next Step (15)",
+      "tut1": "Tap the green START cell to begin.",
+      "tut2": "Each step must follow the arrow on the current cell.",
+      "tut3": "Visit every cell exactly once and finish at the red END cell."
+    },
+    "arrowescape": {
+      "title": "Arrow Escape",
+      "subtitle": "Slide arrows off the board; a blocked arrow costs a heart",
+      "tag": "Arrow Slide",
+      "hint": "Show Hint (15)",
+      "tut1": "Tap an arrow whose path ahead is clear to slide it off.",
+      "tut2": "A blocked arrow costs a heart; you have 3 hearts.",
+      "tut3": "Remove every arrow to clear the level."
     }
   }
 }

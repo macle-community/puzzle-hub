@@ -91,4 +91,6 @@ export const POWERUP_COSTS = {
   WORDLE_HINT: 15,
   ZIP_UNDO: 10,
   ZIP_HINT: 15,
+  ARROWFLOW_HINT: 15,
+  ARROWESECAPE_HINT: 15,
 } as const;

@@ -22,7 +22,7 @@ export const COLOR_PALETTE: Record<string, string> = {
   O: "#F97316",
 };
 
-function cloneTubes(tubes: ColorCode[][]): ColorCode[][] {
+export function cloneTubes(tubes: ColorCode[][]): ColorCode[][] {
   return tubes.map((t) => [...t]);
 }
 
@@ -69,13 +69,24 @@ export function canPour(
 /**
  * Pours contiguous matching top segments from source tube to destination tube.
  */
+export interface PourBall {
+  /** Index of the source tube the ball came from. */
+  from: number;
+  /** Index of the destination tube the ball landed in. */
+  to: number;
+  /** Height index (0 = bottom) the ball settled at inside the destination tube. */
+  height: number;
+  /** Ball color. */
+  color: ColorCode;
+}
+
 export function pourWater(
   state: WaterSortState,
   fromIdx: number,
   toIdx: number
-): { state: WaterSortState; poured: boolean } {
+): { state: WaterSortState; poured: boolean; balls: PourBall[] } {
   if (!canPour(state.tubes, fromIdx, toIdx)) {
-    return { state, poured: false };
+    return { state, poured: false, balls: [] };
   }
 
   const nextTubes = cloneTubes(state.tubes);
@@ -83,12 +94,16 @@ export function pourWater(
   const dst = nextTubes[toIdx];
   const color = src[src.length - 1];
 
+  const balls: PourBall[] = [];
+
   while (
     src.length > 0 &&
     dst.length < TUBE_CAPACITY &&
     src[src.length - 1] === color
   ) {
-    dst.push(src.pop() as ColorCode);
+    const ball = src.pop() as ColorCode;
+    dst.push(ball);
+    balls.push({ from: fromIdx, to: toIdx, height: dst.length - 1, color: ball });
   }
 
   return {
@@ -100,6 +115,7 @@ export function pourWater(
       moves: state.moves + 1,
       solved: isWaterSortSolved(nextTubes),
     },
+    balls,
   };
 }
 

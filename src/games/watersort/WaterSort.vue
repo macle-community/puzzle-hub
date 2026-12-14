@@ -2,19 +2,21 @@
   <view class="ws-wrap">
     <view class="tubes-grid">
       <view
-        v-for="(tube, idx) in state.tubes"
+        v-for="(tube, idx) in displayTubes"
         :key="idx"
         class="tube-slot"
-        :class="{ selected: selectedIdx === idx }"
+        :class="{ selected: selectedIdx === idx, pouring: anim.active && anim.landing?.tube === idx }"
         @tap="onTubeTap(idx)"
       >
         <view class="tube-glass">
           <view class="tube-rim" />
           <view class="tube-inner">
+            <!-- Tube balls are driven by displayTubes so they can animate in/out during a pour. -->
             <view
               v-for="(color, cIdx) in tube"
-              :key="cIdx"
+              :key="`tube-${idx}-${cIdx}`"
               class="liquid-ball"
+              :class="{ 'ball-pouring': anim.landing?.tube === idx && anim.landing?.idx === cIdx, 'ball-solid': !anim.active }"
               :style="{
                 background: `radial-gradient(circle at 32% 30%, #ffffff 0%, ${
                   COLOR_PALETTE[color] || '#94A3B8'
@@ -40,6 +42,7 @@
     </GameControls>
 
     <view v-if="state.solved" class="victory-card">
+      <view class="confetti" v-for="i in 18" :key="i" :style="{ left: `${(i * 13) % 100}%`, top: `${-5 + (i % 4) * 4}rpx`, background: confettiColors[i % confettiColors.length], animationDelay: `${i * 60}ms` }" />
       <text class="victory-text">🎉 {{ t("common.victory") }}</text>
       <button class="next-btn" @tap="nextLevel">{{ t("common.nextLevel") }}</button>
     </view>
@@ -47,7 +50,7 @@
 </template>
 
 <script setup lang="ts">
-import { onMounted, ref } from "vue";
+import { onMounted, ref, reactive } from "vue";
 import { useI18n } from "vue-i18n";
 import { POWERUP_COSTS } from "@/constants/catalog";
 import { useProgressStore } from "@/stores/progressStore";
@@ -58,9 +61,12 @@ import type { GameHudUpdate } from "@/types/game";
 import GameControls from "@/components/common/GameControls.vue";
 import {
   addExtraTube,
+  cloneTubes,
   COLOR_PALETTE,
   createWaterSortLevel,
+  type ColorCode,
   pourWater,
+  type PourBall,
   undoWaterSort,
   type WaterSortState,
 } from "./engine";
@@ -78,6 +84,22 @@ const userStore = useUserStore();
 
 const state = ref<WaterSortState>(createWaterSortLevel(1));
 const selectedIdx = ref<number | null>(null);
+/** Visual tubes driven during pour animation (mirrors state.tubes when idle). */
+const displayTubes = ref<ColorCode[][]>(cloneTubes(state.value.tubes));
+/** Animation state: landing ball slides into its destination tube one at a time. */
+const anim = reactive<{ active: boolean; landing: { tube: number; idx: number } | null }>({ active: false, landing: null });
+const confettiColors = ["#EF4444", "#3B82F6", "#10B981", "#F59E0B", "#8B5CF6", "#F97316"];
+
+function syncDisplay(): void {
+  displayTubes.value = cloneTubes(state.value.tubes);
+}
+
+const POUR_TICK = 220;
+const LAND_TICK = 260;
+
+function wait(ms: number): Promise<void> {
+  return new Promise((resolve) => setTimeout(resolve, ms));
+}
 
 function syncHudAndSave(): void {
   const score = (state.value.level - 1) * 100 + (state.value.solved ? 100 : 0);
@@ -90,11 +112,12 @@ onMounted(() => {
   if (saved?.tubes?.length) {
     state.value = saved;
   }
+  syncDisplay();
   syncHudAndSave();
 });
 
-function onTubeTap(idx: number): void {
-  if (state.value.solved) return;
+async function onTubeTap(idx: number): Promise<void> {
+  if (state.value.solved || anim.active) return;
 
   if (selectedIdx.value === null) {
     if (state.value.tubes[idx].length > 0) {
@@ -108,14 +131,36 @@ function onTubeTap(idx: number): void {
     return;
   }
 
-  const { state: next, poured } = pourWater(state.value, selectedIdx.value, idx);
+  const { state: next, poured, balls } = pourWater(state.value, selectedIdx.value, idx);
   selectedIdx.value = null;
 
   if (!poured) return;
   state.value = next;
+
   triggerHaptic(userStore.hapticEnabled);
+
+  // Pour each ball into the destination tube one at a time so the level rises visibly.
+  if (balls.length > 0) {
+    anim.active = true;
+    // balls[0] is the bottom-most ball of the destination (lands first).
+    for (const ball of balls) {
+      // Ball leaves the source tube.
+      displayTubes.value[ball.from].pop();
+      await wait(POUR_TICK);
+      // Ball lands in the destination tube and slides into place.
+      const dest = displayTubes.value[ball.to];
+      dest.push(ball.color);
+      anim.landing = { tube: ball.to, idx: dest.length - 1 };
+      await wait(LAND_TICK);
+      anim.landing = null;
+    }
+    anim.active = false;
+    syncDisplay(); // make sure visual matches game state exactly
+  }
+
   syncHudAndSave();
   if (state.value.solved) {
+    await new Promise((resolve) => setTimeout(resolve, 300));
     emit("daily-complete");
   }
 }
@@ -130,6 +175,7 @@ function useUndo(): void {
   if (prev) {
     state.value = prev;
     selectedIdx.value = null;
+    syncDisplay();
     syncHudAndSave();
   }
 }
@@ -140,18 +186,21 @@ function useExtraTube(): void {
     return;
   }
   state.value = addExtraTube(state.value);
+  syncDisplay();
   syncHudAndSave();
 }
 
 function restartLevel(): void {
   selectedIdx.value = null;
   state.value = createWaterSortLevel(state.value.level);
+  syncDisplay();
   syncHudAndSave();
 }
 
 function nextLevel(): void {
   selectedIdx.value = null;
   state.value = createWaterSortLevel(state.value.level + 1);
+  syncDisplay();
   syncHudAndSave();
 }
 </script>
@@ -189,6 +238,22 @@ function nextLevel(): void {
   transform: translateY(-16px);
 }
 
+.tube-slot.pouring {
+  animation: glassBounce 260ms ease;
+}
+
+@keyframes glassBounce {
+  0% {
+    transform: scale(1);
+  }
+  30% {
+    transform: scale(0.96, 1.06);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
 .tube-glass {
   width: 92rpx;
   display: flex;
@@ -224,7 +289,51 @@ function nextLevel(): void {
   height: 60rpx;
   border-radius: 999rpx;
   box-shadow: 0 4rpx 10rpx rgba(0, 0, 0, 0.45);
-  transition: transform 150ms ease;
+  transition: transform 150ms ease, box-shadow 150ms ease;
+}
+
+/** Ball while it is mid-pour: rendered floating above its destination tube, then slides into place. */
+.ball-pouring {
+  animation: pourSlide 260ms cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+}
+
+@keyframes pourSlide {
+  0% {
+    transform: translateY(-200rpx) scale(0.85);
+    opacity: 0;
+  }
+  60% {
+    transform: translateY(0) scale(1.08);
+    opacity: 1;
+  }
+  100% {
+    transform: translateY(0) scale(1);
+  }
+}
+
+/** Ball-solid: board snaps instantly to new state while animation queue runs (no transition). */
+.ball-solid {
+  transition: none !important;
+}
+
+/** Confetti burst over the victory card. */
+.confetti {
+  position: absolute;
+  width: 12rpx;
+  height: 18rpx;
+  border-radius: 3rpx;
+  animation: confettiFall 1.2s ease-in infinite;
+}
+
+@keyframes confettiFall {
+  0% {
+    transform: translateY(-40rpx) rotate(0deg);
+    opacity: 1;
+  }
+  100% {
+    transform: translateY(180rpx) rotate(720deg);
+    opacity: 0;
+  }
 }
 
 .extra-btn {

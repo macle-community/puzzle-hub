@@ -14,7 +14,9 @@ export type GameId =
   | "tango"
   | "wordpath"
   | "wordle"
-  | "zip";
+  | "zip"
+  | "arrowflow"
+  | "arrowescape";
 
 /**
  * Metadata descriptor for registering a game in the lobby and play wrapper.

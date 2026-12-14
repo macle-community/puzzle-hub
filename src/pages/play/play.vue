@@ -100,6 +100,13 @@
         @need-coins="showShopModal = true"
         @daily-complete="onDailyComplete"
       />
+      <ArrowEscape
+        v-else-if="gameId === 'arrowescape'"
+        :is-daily="isDaily"
+        @hud-update="onHudUpdate"
+        @need-coins="showShopModal = true"
+        @daily-complete="onDailyComplete"
+      />
     </view>
 
     <TutorialModal
@@ -142,6 +149,7 @@ import Tango from "@/games/tango/Tango.vue";
 import WordPath from "@/games/wordpath/WordPath.vue";
 import Wordle from "@/games/wordle/Wordle.vue";
 import Zip from "@/games/zip/Zip.vue";
+import ArrowEscape from "@/games/arrowescape/ArrowEscape.vue";
 
 const { t } = useI18n();
 const progressStore = useProgressStore();
