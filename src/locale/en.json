@@ -277,6 +277,22 @@
       "tut1": "Tap an arrow whose path ahead is clear to slide it off.",
       "tut2": "A blocked arrow costs a heart; you have 3 hearts.",
       "tut3": "Remove every arrow to clear the level."
+    },
+    "roundabout": {
+      "title": "Roundabout Rush",
+      "subtitle": "Time each car merge into the roundabout gap without crashing",
+      "tag": "Timing",
+      "tut1": "Tap anywhere on the screen to launch the next waiting car.",
+      "tut2": "Merge cleanly into a gap between circling cars.",
+      "tut3": "Guide every car out through the green exit to clear the level."
+    },
+    "ludoarena": {
+      "title": "Ludo Arena",
+      "subtitle": "Roll the dice, capture rivals, and race all 4 tokens home",
+      "tag": "Board Strategy",
+      "tut1": "Roll a 6 to bring a token out of your home yard onto the track.",
+      "tut2": "Land on an opponent outside safe stars to send them back home and earn a bonus roll.",
+      "tut3": "Reach the center finish with all 4 tokens before your rivals."
     }
   }
 }

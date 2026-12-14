@@ -14,7 +14,8 @@
       "style": {
         "navigationBarTitleText": "Play",
         "navigationStyle": "custom",
-        "backgroundColor": "#F8FAFC"
+        "backgroundColor": "#F8FAFC",
+        "disableScroll": true
       }
     },
     {

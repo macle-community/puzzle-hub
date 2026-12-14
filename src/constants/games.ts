@@ -215,6 +215,34 @@ export const GAME_REGISTRY: readonly GameDescriptor[] = [
       "games.arrowescape.tut3",
     ],
   },
+  {
+    id: "roundabout",
+    icon: "🚗",
+    accentColor: "#2FD673",
+    badgeColor: "#DCFCE7",
+    titleKey: "games.roundabout.title",
+    subtitleKey: "games.roundabout.subtitle",
+    tagKey: "games.roundabout.tag",
+    tutorialKeys: [
+      "games.roundabout.tut1",
+      "games.roundabout.tut2",
+      "games.roundabout.tut3",
+    ],
+  },
+  {
+    id: "ludoarena",
+    icon: "🎲",
+    accentColor: "#E11D48",
+    badgeColor: "#FFE4E6",
+    titleKey: "games.ludoarena.title",
+    subtitleKey: "games.ludoarena.subtitle",
+    tagKey: "games.ludoarena.tag",
+    tutorialKeys: [
+      "games.ludoarena.tut1",
+      "games.ludoarena.tut2",
+      "games.ludoarena.tut3",
+    ],
+  },
 ] as const;
 
 export const GAME_MAP: Record<GameId, GameDescriptor> = GAME_REGISTRY.reduce(

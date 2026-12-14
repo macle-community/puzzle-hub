@@ -16,7 +16,9 @@ export type GameId =
   | "wordle"
   | "zip"
   | "arrowflow"
-  | "arrowescape";
+  | "arrowescape"
+  | "roundabout"
+  | "ludoarena";
 
 /**
  * Metadata descriptor for registering a game in the lobby and play wrapper.

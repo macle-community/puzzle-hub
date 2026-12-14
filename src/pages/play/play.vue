@@ -8,7 +8,7 @@
       @open-shop="showShopModal = true"
     />
 
-    <view class="game-stage">
+    <view class="game-stage" :class="{ 'game-stage--full': gameId === 'roundabout' || gameId === 'ludoarena' }">
       <Game2048
         v-if="gameId === 'g2048'"
         :is-daily="isDaily"
@@ -107,6 +107,20 @@
         @need-coins="showShopModal = true"
         @daily-complete="onDailyComplete"
       />
+      <RoundAbout
+        v-else-if="gameId === 'roundabout'"
+        :is-daily="isDaily"
+        @hud-update="onHudUpdate"
+        @need-coins="showShopModal = true"
+        @daily-complete="onDailyComplete"
+      />
+      <LudoArena
+        v-else-if="gameId === 'ludoarena'"
+        :is-daily="isDaily"
+        @hud-update="onHudUpdate"
+        @need-coins="showShopModal = true"
+        @daily-complete="onDailyComplete"
+      />
     </view>
 
     <TutorialModal
@@ -150,6 +164,8 @@ import WordPath from "@/games/wordpath/WordPath.vue";
 import Wordle from "@/games/wordle/Wordle.vue";
 import Zip from "@/games/zip/Zip.vue";
 import ArrowEscape from "@/games/arrowescape/ArrowEscape.vue";
+import RoundAbout from "@/games/roundabout/RoundAbout.vue";
+import LudoArena from "@/games/ludoarena/LudoArena.vue";
 
 const { t } = useI18n();
 const progressStore = useProgressStore();
@@ -188,6 +204,7 @@ function onDailyComplete(): void {
 
 <style scoped>
 .play-page {
+  height: 100vh;
   min-height: 100vh;
   background: #f8fafc;
   display: flex;
@@ -196,9 +213,15 @@ function onDailyComplete(): void {
 
 .game-stage {
   flex: 1;
+  min-height: 0;
   padding: 20rpx 24rpx 40rpx;
   display: flex;
   flex-direction: column;
   align-items: center;
+}
+
+.game-stage--full {
+  padding: 0;
+  align-items: stretch;
 }
 </style>
