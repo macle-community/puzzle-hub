@@ -1,5 +1,5 @@
 {
-  "description": "Ethio Puzzle Hub Macle MiniApp Configuration",
+  "description": "Ethio Game Zone Macle MiniApp Configuration",
   "packOptions": {
     "ignore": []
   },
@@ -14,7 +14,7 @@
   "compileType": "miniprogram",
   "libVersion": "",
   "appid": "touristappid",
-  "projectname": "Ethio Puzzle Hub",
+  "projectname": "Ethio Game Zone",
   "condition": {
     "search": { "current": -1, "list": [] },
     "conversation": { "current": -1, "list": [] },

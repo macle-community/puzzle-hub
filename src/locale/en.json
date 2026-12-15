@@ -1,7 +1,7 @@
 {
   "app": {
-    "title": "Ethio Puzzle Hub",
-    "subtitle": "13-in-1 Ethical Logic & Number Suite",
+    "title": "Ethio Game Zone",
+    "subtitle": "16-in-1 Ethical Logic & Number Suite",
     "allAges": "All Ages (3+)"
   },
   "common": {
@@ -19,6 +19,8 @@
     "hint": "Hint",
     "reset": "Restart",
     "play": "Play",
+    "playNow": "Play now",
+    "reserve": "Reserve",
     "completed": "Completed",
     "gameOver": "Game Over",
     "victory": "Level Cleared!",
@@ -28,13 +30,48 @@
   },
   "lobby": {
     "welcome": "Welcome back,",
+    "findGames": "Find Games",
+    "community": "Community",
+    "friends": "Friends",
+    "searchPlaceholder": "Search games...",
     "dailyChallenge": "Daily Challenge",
     "dailyDesc": "Complete today's featured puzzle for +15 Bonus Coins!",
     "dailyDone": "Completed Today (+15 Coins)",
     "dailyPlay": "Play Daily",
-    "chooseGame": "Choose a Puzzle",
+    "chooseGame": "Choose a Game",
+    "featured": "Featured Games",
+    "newGames": "New Games",
+    "puzzleGames": "Puzzle Games",
     "store": "Coin & VIP Store",
     "profile": "Profile & Settings"
+  },
+  "chips": {
+    "miniGames": "Mini Games",
+    "categories": "Categories",
+    "rankings": "Rankings",
+    "benefits": "Benefits",
+    "newGames": "New Games"
+  },
+  "community": {
+    "title": "Community",
+    "subtitle": "Stay connected with players",
+    "announcements": "Announcements",
+    "leaderboard": "Leaderboard",
+    "topPlayers": "Top Players",
+    "noPosts": "No posts yet. Be the first to share!",
+    "postPlaceholder": "Share your high score or tip...",
+    "shareScore": "Share Score",
+    "viewLeaderboard": "View Leaderboard"
+  },
+  "friends": {
+    "title": "Friends",
+    "subtitle": "Play with friends",
+    "addFriend": "Add Friend",
+    "friendCode": "Friend Code",
+    "noFriends": "No friends yet. Add a friend to get started!",
+    "friendRequests": "Friend Requests",
+    "sendRequest": "Send Request",
+    "compareScores": "Compare Scores"
   },
   "hud": {
     "exitTitle": "Leave Game?",
@@ -47,7 +84,7 @@
   },
   "consent": {
     "title": "Privacy & Data Notice",
-    "body": "Ethio Puzzle Hub stores your game progress, high scores, and preferences locally on your device. No invasive permissions (camera, microphone, or contacts), no gambling, and no third-party ad trackers are used.",
+    "body": "Ethio Game Zone stores your game progress, high scores, and preferences locally on your device. No invasive permissions (camera, microphone, or contacts), no gambling, and no third-party ad trackers are used.",
     "bullet1": "Local offline-first progress & preferences",
     "bullet2": "100% skill-based puzzles, All Ages (3+)",
     "bullet3": "Optional in-app boosters with Parental PIN support",
@@ -293,6 +330,21 @@
       "tut1": "Roll a 6 to bring a token out of your home yard onto the track.",
       "tut2": "Land on an opponent outside safe stars to send them back home and earn a bonus roll.",
       "tut3": "Reach the center finish with all 4 tokens before your rivals."
+    },
+    "new1": {
+      "title": "Dragon Battle",
+      "subtitle": "Epic dragon fighting adventure",
+      "desc": "Coming soon - pre-register now!"
+    },
+    "new2": {
+      "title": "Three Kingdoms: Reborn",
+      "subtitle": "Strategy RPG in ancient China",
+      "desc": "Coming soon - 2M+ pre-registrations"
+    },
+    "new3": {
+      "title": "Red Alert: Glory",
+      "subtitle": "EA official military game",
+      "desc": "Coming soon - reserve your spot"
     }
   }
 }

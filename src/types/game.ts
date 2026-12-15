@@ -1,5 +1,5 @@
 /**
- * Canonical identifiers for the 13 puzzle games in Ethio Puzzle Hub.
+ * Canonical identifiers for the 16 games in Ethio Game Zone.
  */
 export type GameId =
   | "g2048"

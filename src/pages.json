@@ -3,7 +3,7 @@
     {
       "path": "pages/index/index",
       "style": {
-        "navigationBarTitleText": "Ethio Puzzle Hub",
+        "navigationBarTitleText": "Ethio Game Zone",
         "navigationBarBackgroundColor": "#0F172A",
         "navigationBarTextStyle": "white",
         "backgroundColor": "#F8FAFC"
@@ -37,9 +37,235 @@
       }
     }
   ],
+  "subPackages": [
+    {
+      "root": "subpackages/g2048",
+      "pages": [
+        {
+          "path": "index",
+          "style": {
+            "navigationBarTitleText": "2048 Classic",
+            "navigationBarBackgroundColor": "#0F172A",
+            "navigationBarTextStyle": "white",
+            "backgroundColor": "#F8FAFC"
+          }
+        }
+      ]
+    },
+    {
+      "root": "subpackages/watersort",
+      "pages": [
+        {
+          "path": "index",
+          "style": {
+            "navigationBarTitleText": "Water-Sort",
+            "navigationBarBackgroundColor": "#0F172A",
+            "navigationBarTextStyle": "white",
+            "backgroundColor": "#F8FAFC"
+          }
+        }
+      ]
+    },
+    {
+      "root": "subpackages/block1010",
+      "pages": [
+        {
+          "path": "index",
+          "style": {
+            "navigationBarTitleText": "1010! Block",
+            "navigationBarBackgroundColor": "#0F172A",
+            "navigationBarTextStyle": "white",
+            "backgroundColor": "#F8FAFC"
+          }
+        }
+      ]
+    },
+    {
+      "root": "subpackages/woodblock",
+      "pages": [
+        {
+          "path": "index",
+          "style": {
+            "navigationBarTitleText": "Wood Block Puzzle",
+            "navigationBarBackgroundColor": "#0F172A",
+            "navigationBarTextStyle": "white",
+            "backgroundColor": "#F8FAFC"
+          }
+        }
+      ]
+    },
+    {
+      "root": "subpackages/flowfree",
+      "pages": [
+        {
+          "path": "index",
+          "style": {
+            "navigationBarTitleText": "Flow Free",
+            "navigationBarBackgroundColor": "#0F172A",
+            "navigationBarTextStyle": "white",
+            "backgroundColor": "#F8FAFC"
+          }
+        }
+      ]
+    },
+    {
+      "root": "subpackages/tencrush",
+      "pages": [
+        {
+          "path": "index",
+          "style": {
+            "navigationBarTitleText": "Ten Crush",
+            "navigationBarBackgroundColor": "#0F172A",
+            "navigationBarTextStyle": "white",
+            "backgroundColor": "#F8FAFC"
+          }
+        }
+      ]
+    },
+    {
+      "root": "subpackages/link2248",
+      "pages": [
+        {
+          "path": "index",
+          "style": {
+            "navigationBarTitleText": "2248 Link",
+            "navigationBarBackgroundColor": "#0F172A",
+            "navigationBarTextStyle": "white",
+            "backgroundColor": "#F8FAFC"
+          }
+        }
+      ]
+    },
+    {
+      "root": "subpackages/nonogram",
+      "pages": [
+        {
+          "path": "index",
+          "style": {
+            "navigationBarTitleText": "Nonogram",
+            "navigationBarBackgroundColor": "#0F172A",
+            "navigationBarTextStyle": "white",
+            "backgroundColor": "#F8FAFC"
+          }
+        }
+      ]
+    },
+    {
+      "root": "subpackages/sumbreak",
+      "pages": [
+        {
+          "path": "index",
+          "style": {
+            "navigationBarTitleText": "SumBreak",
+            "navigationBarBackgroundColor": "#0F172A",
+            "navigationBarTextStyle": "white",
+            "backgroundColor": "#F8FAFC"
+          }
+        }
+      ]
+    },
+    {
+      "root": "subpackages/tango",
+      "pages": [
+        {
+          "path": "index",
+          "style": {
+            "navigationBarTitleText": "Tango",
+            "navigationBarBackgroundColor": "#0F172A",
+            "navigationBarTextStyle": "white",
+            "backgroundColor": "#F8FAFC"
+          }
+        }
+      ]
+    },
+    {
+      "root": "subpackages/wordpath",
+      "pages": [
+        {
+          "path": "index",
+          "style": {
+            "navigationBarTitleText": "Word Path",
+            "navigationBarBackgroundColor": "#0F172A",
+            "navigationBarTextStyle": "white",
+            "backgroundColor": "#F8FAFC"
+          }
+        }
+      ]
+    },
+    {
+      "root": "subpackages/wordle",
+      "pages": [
+        {
+          "path": "index",
+          "style": {
+            "navigationBarTitleText": "Wordle",
+            "navigationBarBackgroundColor": "#0F172A",
+            "navigationBarTextStyle": "white",
+            "backgroundColor": "#F8FAFC"
+          }
+        }
+      ]
+    },
+    {
+      "root": "subpackages/zip",
+      "pages": [
+        {
+          "path": "index",
+          "style": {
+            "navigationBarTitleText": "Zip",
+            "navigationBarBackgroundColor": "#0F172A",
+            "navigationBarTextStyle": "white",
+            "backgroundColor": "#F8FAFC"
+          }
+        }
+      ]
+    },
+    {
+      "root": "subpackages/arrowescape",
+      "pages": [
+        {
+          "path": "index",
+          "style": {
+            "navigationBarTitleText": "Arrow Escape",
+            "navigationBarBackgroundColor": "#0F172A",
+            "navigationBarTextStyle": "white",
+            "backgroundColor": "#F8FAFC"
+          }
+        }
+      ]
+    },
+    {
+      "root": "subpackages/roundabout",
+      "pages": [
+        {
+          "path": "index",
+          "style": {
+            "navigationBarTitleText": "Roundabout Rush",
+            "navigationBarBackgroundColor": "#0F172A",
+            "navigationBarTextStyle": "white",
+            "backgroundColor": "#F8FAFC"
+          }
+        }
+      ]
+    },
+    {
+      "root": "subpackages/ludoarena",
+      "pages": [
+        {
+          "path": "index",
+          "style": {
+            "navigationBarTitleText": "Ludo Arena",
+            "navigationBarBackgroundColor": "#0F172A",
+            "navigationBarTextStyle": "white",
+            "backgroundColor": "#F8FAFC"
+          }
+        }
+      ]
+    }
+  ],
   "globalStyle": {
     "navigationBarTextStyle": "white",
-    "navigationBarTitleText": "Ethio Puzzle Hub",
+    "navigationBarTitleText": "Ethio Game Zone",
     "navigationBarBackgroundColor": "#0F172A",
     "backgroundColor": "#F8FAFC"
   }
