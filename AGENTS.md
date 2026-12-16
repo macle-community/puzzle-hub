@@ -38,7 +38,7 @@ npm install -D sass@^1.77.0 @uni-helper/uni-ui-types@^0.3.2
 
 ## 5. uni-helper Skills + MCP server (live component docs)
 
-Install the skills in the project root:
+The skills are committed to `.agents/skills/uni-app/` and `.agents/skills/uni-helper/`. They are also installed automatically on every `npm install` via the `postinstall` script in `package.json`. They can also be installed manually:
 
 ```bash
 npx skills add uni-helper/skills --skill uni-app
