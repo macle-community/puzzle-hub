@@ -56,13 +56,13 @@
 </template>
 
 <script setup lang="ts">
-import { onMounted, ref } from "vue";
+import { onMounted, shallowRef } from "vue";
 import { useI18n } from "vue-i18n";
 import { POWERUP_COSTS } from "@/constants/catalog";
 import { useProgressStore } from "@/stores/progressStore";
 import { useWalletStore } from "@/stores/walletStore";
 import { useUserStore } from "@/stores/userStore";
-import { triggerHaptic } from "@/utils/feedback";
+import { hapticCooldown } from "@/utils/perf";
 import type { GameHudUpdate } from "@/types/game";
 import GameControls from "@/components/common/GameControls.vue";
 import {
@@ -85,21 +85,19 @@ const progressStore = useProgressStore();
 const walletStore = useWalletStore();
 const userStore = useUserStore();
 
-const state = ref<State2048>(createInitial2048State());
+const state = shallowRef<State2048>(createInitial2048State());
 const hammerMode = ref(false);
 let startX = 0;
 let startY = 0;
 let dailyClaimed = false;
 
-function syncHudAndSave(): void {
+function syncHud(): void {
   emit("hud-update", { score: state.value.score });
-  progressStore.saveGameState("g2048", state.value, state.value.score, 1);
+}
 
-  const hasReached2048 = state.value.grid.some((r) => r.some((v) => v >= 2048));
-  if (hasReached2048 && !dailyClaimed) {
-    dailyClaimed = true;
-    emit("daily-complete");
-  }
+function syncHudAndSave(): void {
+  syncHud();
+  progressStore.saveGameState("g2048", state.value, state.value.score, 1);
 }
 
 onMounted(() => {
@@ -140,8 +138,18 @@ function applyMove(dir: Direction2048): void {
   const { state: next, moved } = move2048(state.value, dir);
   if (!moved) return;
   state.value = next;
-  triggerHaptic(userStore.hapticEnabled);
-  syncHudAndSave();
+  hapticCooldown(userStore.hapticEnabled);
+  syncHud();
+  checkDailyComplete();
+}
+
+function checkDailyComplete(): void {
+  const hasReached2048 = state.value.grid.some((r) => r.some((v) => v >= 2048));
+  if (hasReached2048 && !dailyClaimed) {
+    dailyClaimed = true;
+    syncHudAndSave();
+    emit("daily-complete");
+  }
 }
 
 function useUndo(): void {
@@ -153,7 +161,8 @@ function useUndo(): void {
   const prev = undo2048(state.value);
   if (prev) {
     state.value = prev;
-    syncHudAndSave();
+    hapticCooldown(userStore.hapticEnabled);
+    syncHud();
   }
 }
 
@@ -171,8 +180,9 @@ function onTileTap(row: number, col: number): void {
   hammerMode.value = false;
   if (next) {
     state.value = next;
-    triggerHaptic(userStore.hapticEnabled);
-    syncHudAndSave();
+    hapticCooldown(userStore.hapticEnabled);
+    syncHud();
+    checkDailyComplete();
   }
 }
 
@@ -181,6 +191,10 @@ function restart(): void {
   state.value = createInitial2048State();
   syncHudAndSave();
 }
+
+onUnmounted(() => {
+  progressStore.flushPersist();
+});
 </script>
 
 <style scoped>

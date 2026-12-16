@@ -10,6 +10,7 @@ import {
   type Arrow,
   type Puzzle,
 } from "./engine";
+import { hapticCooldown } from "@/utils/perf";
 
 interface Look {
   offset: number;
@@ -276,9 +277,7 @@ function tapArrow(a: Arrow): void {
 
   hearts.value--;
   look.bad = true;
-  try {
-    uni.vibrateShort({ type: "light" });
-  } catch {}
+  hapticCooldown(true, 150);
   animateOffset(
     320,
     (t) => {

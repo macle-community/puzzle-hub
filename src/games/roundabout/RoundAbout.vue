@@ -41,6 +41,7 @@
 </template>
 
 <script setup lang="ts">
+import { hapticCooldown } from '@/utils/perf'
 import { computed, onMounted, onUnmounted, ref, shallowRef } from 'vue'
 import { onHide, onShow } from '@dcloudio/uni-app'
 import { BOARD, LEVELS, RoundaboutEngine, type Car, type GameEvent } from './engine'
@@ -98,7 +99,7 @@ function showPanel(title: string, message: string, button: string) {
 function onGameEvent(event: GameEvent) {
   playSound(event)
   if (event === 'crash') {
-    uni.vibrateShort({ fail: () => {} })
+    hapticCooldown(true, 200)
     const n = engine.remaining
     showPanel('Crash!', `${n} ${n === 1 ? 'car was' : 'cars were'} still waiting. Watch for a wider gap.`, 'Try again')
   }

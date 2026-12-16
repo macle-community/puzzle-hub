@@ -37,13 +37,13 @@
 </template>
 
 <script setup lang="ts">
-import { onMounted, ref } from "vue";
+import { onMounted, onUnmounted, shallowRef } from "vue";
 import { useI18n } from "vue-i18n";
 import { POWERUP_COSTS } from "@/constants/catalog";
 import { useProgressStore } from "@/stores/progressStore";
 import { useWalletStore } from "@/stores/walletStore";
 import { useUserStore } from "@/stores/userStore";
-import { triggerHaptic } from "@/utils/feedback";
+import { hapticCooldown } from "@/utils/perf";
 import type { GameHudUpdate } from "@/types/game";
 import GameControls from "@/components/common/GameControls.vue";
 import {
@@ -65,12 +65,20 @@ const progressStore = useProgressStore();
 const walletStore = useWalletStore();
 const userStore = useUserStore();
 
-const state = ref<TangoState>(createTangoLevel(1));
+const state = shallowRef<TangoState>(createTangoLevel(1));
 
-function syncHudAndSave(): void {
+function syncHud(): void {
   const score = (state.value.level - 1) * 100 + (state.value.solved ? 100 : 0);
   emit("hud-update", { score, level: state.value.level });
-  progressStore.saveGameState("tango", state.value, score, state.value.level);
+}
+
+function syncHudAndSave(): void {
+  syncHud();
+  progressStore.saveGameState("tango", state.value, scoreForLevel(), state.value.level);
+}
+
+function scoreForLevel(): number {
+  return (state.value.level - 1) * 100 + (state.value.solved ? 100 : 0);
 }
 
 onMounted(() => {
@@ -79,6 +87,10 @@ onMounted(() => {
     state.value = saved;
   }
   syncHudAndSave();
+});
+
+onUnmounted(() => {
+  progressStore.flushPersist();
 });
 
 function rightConstraint(r: number, c: number): string | null {
@@ -92,9 +104,10 @@ function onCellTap(row: number, col: number): void {
   const next = cycleTangoCell(state.value, row, col);
   if (next === state.value) return;
   state.value = next;
-  triggerHaptic(userStore.hapticEnabled);
-  syncHudAndSave();
+  hapticCooldown(userStore.hapticEnabled);
+  syncHud();
   if (state.value.solved) {
+    syncHudAndSave();
     emit("daily-complete");
   }
 }
@@ -108,7 +121,8 @@ function useUndo(): void {
   const prev = undoTango(state.value);
   if (prev) {
     state.value = prev;
-    syncHudAndSave();
+    hapticCooldown(userStore.hapticEnabled);
+    syncHud();
   }
 }
 
@@ -121,9 +135,10 @@ function useHint(): void {
   const res = applyTangoHint(state.value);
   if (res.applied) {
     state.value = res.state;
-    triggerHaptic(userStore.hapticEnabled);
-    syncHudAndSave();
+    hapticCooldown(userStore.hapticEnabled);
+    syncHud();
     if (state.value.solved) {
+      syncHudAndSave();
       emit("daily-complete");
     }
   }

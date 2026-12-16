@@ -40,13 +40,13 @@
 </template>
 
 <script setup lang="ts">
-import { getCurrentInstance, onMounted, ref } from "vue";
+import { getCurrentInstance, onMounted, onUnmounted, shallowRef } from "vue";
 import { useI18n } from "vue-i18n";
 import { POWERUP_COSTS } from "@/constants/catalog";
 import { useProgressStore } from "@/stores/progressStore";
 import { useWalletStore } from "@/stores/walletStore";
 import { useUserStore } from "@/stores/userStore";
-import { triggerHaptic } from "@/utils/feedback";
+import { hapticCooldown } from "@/utils/perf";
 import type { GameHudUpdate } from "@/types/game";
 import GameControls from "@/components/common/GameControls.vue";
 import {
@@ -70,13 +70,21 @@ const progressStore = useProgressStore();
 const walletStore = useWalletStore();
 const userStore = useUserStore();
 
-const state = ref<ZipState>(createZipLevel(1));
+const state = shallowRef<ZipState>(createZipLevel(1));
 let boardRect: { left: number; top: number; width: number } | null = null;
 
-function syncHudAndSave(): void {
+function syncHud(): void {
   const score = (state.value.level - 1) * 100 + (state.value.solved ? 100 : 0);
   emit("hud-update", { score, level: state.value.level });
-  progressStore.saveGameState("zip", state.value, score, state.value.level);
+}
+
+function syncHudAndSave(): void {
+  syncHud();
+  progressStore.saveGameState("zip", state.value, scoreForLevel(), state.value.level);
+}
+
+function scoreForLevel(): number {
+  return (state.value.level - 1) * 100 + (state.value.solved ? 100 : 0);
 }
 
 function measureBoard(): void {
@@ -104,6 +112,10 @@ onMounted(() => {
   setTimeout(measureBoard, 150);
 });
 
+onUnmounted(() => {
+  progressStore.flushPersist();
+});
+
 function coordFromTouch(e: TouchEvent): ZipCoord | null {
   const touch = e.touches?.[0];
   if (!touch || !boardRect) return null;
@@ -128,23 +140,23 @@ function onTouchMove(e: TouchEvent): void {
   if (next !== state.value) {
     state.value = next;
     if (state.value.solved) {
-      triggerHaptic(userStore.hapticEnabled);
-      syncHudAndSave();
+      hapticCooldown(userStore.hapticEnabled);
+      syncHud();
       emit("daily-complete");
     }
   }
 }
 
 function onTouchEnd(): void {
-  syncHudAndSave();
+  syncHud();
 }
 
 function onCellTap(row: number, col: number): void {
   const next = stepZipPath(state.value, { row, col });
   if (next !== state.value) {
     state.value = next;
-    triggerHaptic(userStore.hapticEnabled);
-    syncHudAndSave();
+    hapticCooldown(userStore.hapticEnabled);
+    syncHud();
     if (state.value.solved) emit("daily-complete");
   }
 }
@@ -160,7 +172,6 @@ function cellStyle(row: number, col: number): Record<string, string> {
   const idx = state.value.path.findIndex((p) => p.row === row && p.col === col);
   if (idx === -1) return { backgroundColor: "#F1F5F9" };
   const ratio = idx / Math.max(1, state.value.size * state.value.size - 1);
-  // Smooth green -> teal -> sky-blue gradient along path
   return {
     backgroundColor: ratio < 0.5 ? "#10B981" : "#0EA5E9",
   };
@@ -173,7 +184,8 @@ function useUndo(): void {
     return;
   }
   state.value = undoZipStep(state.value);
-  syncHudAndSave();
+  hapticCooldown(userStore.hapticEnabled);
+  syncHud();
 }
 
 function useHint(): void {
@@ -183,8 +195,8 @@ function useHint(): void {
     return;
   }
   state.value = applyZipHint(state.value);
-  triggerHaptic(userStore.hapticEnabled);
-  syncHudAndSave();
+  hapticCooldown(userStore.hapticEnabled);
+  syncHud();
   if (state.value.solved) emit("daily-complete");
 }
 

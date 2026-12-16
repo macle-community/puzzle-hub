@@ -73,13 +73,13 @@
 </template>
 
 <script setup lang="ts">
-import { computed, onMounted, ref } from "vue";
+import { computed, onMounted, onUnmounted, shallowRef } from "vue";
 import { useI18n } from "vue-i18n";
 import { POWERUP_COSTS } from "@/constants/catalog";
 import { useProgressStore } from "@/stores/progressStore";
 import { useWalletStore } from "@/stores/walletStore";
 import { useUserStore } from "@/stores/userStore";
-import { triggerHaptic } from "@/utils/feedback";
+import { hapticCooldown } from "@/utils/perf";
 import type { GameHudUpdate } from "@/types/game";
 import GameControls from "@/components/common/GameControls.vue";
 import {
@@ -102,16 +102,24 @@ const progressStore = useProgressStore();
 const walletStore = useWalletStore();
 const userStore = useUserStore();
 
-const state = ref<WordPathState>(createWordPathLevel(1));
+const state = shallowRef<WordPathState>(createWordPathLevel(1));
 const draftPath = ref<WordCoord[]>([]);
 const draftWord = computed(() =>
   draftPath.value.map((p) => state.value.grid[p.row]?.[p.col] || "").join("")
 );
 
-function syncHudAndSave(): void {
+function syncHud(): void {
   const score = (state.value.level - 1) * 100 + state.value.foundWords.length * 25;
   emit("hud-update", { score, level: state.value.level });
-  progressStore.saveGameState("wordpath", state.value, score, state.value.level);
+}
+
+function syncHudAndSave(): void {
+  syncHud();
+  progressStore.saveGameState("wordpath", state.value, scoreForLevel(), state.value.level);
+}
+
+function scoreForLevel(): number {
+  return (state.value.level - 1) * 100 + state.value.foundWords.length * 25;
 }
 
 onMounted(() => {
@@ -122,15 +130,22 @@ onMounted(() => {
   syncHudAndSave();
 });
 
+onUnmounted(() => {
+  progressStore.flushPersist();
+});
+
 function tryCommitDraft(): boolean {
   if (draftPath.value.length < 2) return false;
   const res = commitWordPath(state.value, draftPath.value);
   if (!res.matchedWord) return false;
   state.value = res.state;
   draftPath.value = [];
-  triggerHaptic(userStore.hapticEnabled);
-  syncHudAndSave();
-  if (state.value.solved) emit("daily-complete");
+  hapticCooldown(userStore.hapticEnabled);
+  syncHud();
+  if (state.value.solved) {
+    syncHudAndSave();
+    emit("daily-complete");
+  }
   return true;
 }
 
@@ -195,9 +210,12 @@ function useHint(): void {
   const res = applyWordPathHint(state.value);
   if (res.revealedWord) {
     state.value = res.state;
-    triggerHaptic(userStore.hapticEnabled);
-    syncHudAndSave();
-    if (state.value.solved) emit("daily-complete");
+    hapticCooldown(userStore.hapticEnabled);
+    syncHud();
+    if (state.value.solved) {
+      syncHudAndSave();
+      emit("daily-complete");
+    }
   }
 }
 

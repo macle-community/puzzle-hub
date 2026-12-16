@@ -39,13 +39,13 @@
 </template>
 
 <script setup lang="ts">
-import { onMounted, ref } from "vue";
+import { onMounted, onUnmounted, shallowRef } from "vue";
 import { useI18n } from "vue-i18n";
 import { POWERUP_COSTS } from "@/constants/catalog";
 import { useProgressStore } from "@/stores/progressStore";
 import { useWalletStore } from "@/stores/walletStore";
 import { useUserStore } from "@/stores/userStore";
-import { triggerHaptic } from "@/utils/feedback";
+import { hapticCooldown } from "@/utils/perf";
 import type { GameHudUpdate } from "@/types/game";
 import GameControls from "@/components/common/GameControls.vue";
 import {
@@ -68,12 +68,16 @@ const progressStore = useProgressStore();
 const walletStore = useWalletStore();
 const userStore = useUserStore();
 
-const state = ref<TenCrushState>(createTenCrushStage(1));
+const state = shallowRef<TenCrushState>(createTenCrushStage(1));
 const selected = ref<TenCoord | null>(null);
 const hintedPair = ref<[TenCoord, TenCoord] | null>(null);
 
-function syncHudAndSave(): void {
+function syncHud(): void {
   emit("hud-update", { score: state.value.score, level: state.value.stage });
+}
+
+function syncHudAndSave(): void {
+  syncHud();
   progressStore.saveGameState(
     "tencrush",
     state.value,
@@ -88,6 +92,10 @@ onMounted(() => {
     state.value = saved;
   }
   syncHudAndSave();
+});
+
+onUnmounted(() => {
+  progressStore.flushPersist();
 });
 
 function isSelected(row: number, col: number): boolean {
@@ -121,9 +129,10 @@ function onCellTap(row: number, col: number): void {
   if (matched) {
     state.value = next;
     selected.value = null;
-    triggerHaptic(userStore.hapticEnabled);
-    syncHudAndSave();
+    hapticCooldown(userStore.hapticEnabled);
+    syncHud();
     if (state.value.cleared) {
+      syncHudAndSave();
       emit("daily-complete");
     }
   } else {
@@ -136,7 +145,7 @@ function onAppendTap(): void {
     const res = appendRemainingTenCrush(state.value, true);
     if (res.appended) {
       state.value = res.state;
-      syncHudAndSave();
+      syncHud();
     }
     return;
   }
@@ -148,7 +157,7 @@ function onAppendTap(): void {
   const res = appendRemainingTenCrush(state.value, false);
   if (res.appended) {
     state.value = res.state;
-    syncHudAndSave();
+    syncHud();
   }
 }
 
@@ -163,6 +172,7 @@ function useHint(): void {
     return;
   }
   hintedPair.value = pair;
+  hapticCooldown(userStore.hapticEnabled);
 }
 
 function restart(): void {

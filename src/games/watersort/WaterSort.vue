@@ -5,7 +5,7 @@
         v-for="(tube, idx) in displayTubes"
         :key="idx"
         class="tube-slot"
-        :class="{ selected: selectedIdx === idx, pouring: anim.active && anim.landing?.tube === idx }"
+        :class="{ selected: selectedIdx === idx, pouring: animActive && animLanding?.tube === idx }"
         @tap="onTubeTap(idx)"
       >
         <view class="tube-glass">
@@ -16,7 +16,7 @@
               v-for="(color, cIdx) in tube"
               :key="`tube-${idx}-${cIdx}`"
               class="liquid-ball"
-              :class="{ 'ball-pouring': anim.landing?.tube === idx && anim.landing?.idx === cIdx, 'ball-solid': !anim.active }"
+              :class="{ 'ball-pouring': animLanding?.tube === idx && animLanding?.idx === cIdx, 'ball-solid': !animActive }"
               :style="{
                 background: `radial-gradient(circle at 32% 30%, #ffffff 0%, ${
                   COLOR_PALETTE[color] || '#94A3B8'
@@ -50,13 +50,13 @@
 </template>
 
 <script setup lang="ts">
-import { onMounted, ref, reactive } from "vue";
+import { onMounted, onUnmounted, shallowRef } from "vue";
 import { useI18n } from "vue-i18n";
 import { POWERUP_COSTS } from "@/constants/catalog";
 import { useProgressStore } from "@/stores/progressStore";
 import { useWalletStore } from "@/stores/walletStore";
 import { useUserStore } from "@/stores/userStore";
-import { triggerHaptic } from "@/utils/feedback";
+import { hapticCooldown } from "@/utils/perf";
 import type { GameHudUpdate } from "@/types/game";
 import GameControls from "@/components/common/GameControls.vue";
 import {
@@ -82,12 +82,13 @@ const progressStore = useProgressStore();
 const walletStore = useWalletStore();
 const userStore = useUserStore();
 
-const state = ref<WaterSortState>(createWaterSortLevel(1));
+const state = shallowRef<WaterSortState>(createWaterSortLevel(1));
 const selectedIdx = ref<number | null>(null);
 /** Visual tubes driven during pour animation (mirrors state.tubes when idle). */
-const displayTubes = ref<ColorCode[][]>(cloneTubes(state.value.tubes));
+const displayTubes = shallowRef<ColorCode[][]>(cloneTubes(state.value.tubes));
 /** Animation state: landing ball slides into its destination tube one at a time. */
-const anim = reactive<{ active: boolean; landing: { tube: number; idx: number } | null }>({ active: false, landing: null });
+const animActive = ref(false);
+const animLanding = ref<{ tube: number; idx: number } | null>(null);
 const confettiColors = ["#EF4444", "#3B82F6", "#10B981", "#F59E0B", "#8B5CF6", "#F97316"];
 
 function syncDisplay(): void {
@@ -101,10 +102,18 @@ function wait(ms: number): Promise<void> {
   return new Promise((resolve) => setTimeout(resolve, ms));
 }
 
-function syncHudAndSave(): void {
+function syncHud(): void {
   const score = (state.value.level - 1) * 100 + (state.value.solved ? 100 : 0);
   emit("hud-update", { score, level: state.value.level });
-  progressStore.saveGameState("watersort", state.value, score, state.value.level);
+}
+
+function syncHudAndSave(): void {
+  syncHud();
+  progressStore.saveGameState("watersort", state.value, scoreForLevel(), state.value.level);
+}
+
+function scoreForLevel(): number {
+  return (state.value.level - 1) * 100 + (state.value.solved ? 100 : 0);
 }
 
 onMounted(() => {
@@ -116,8 +125,12 @@ onMounted(() => {
   syncHudAndSave();
 });
 
+onUnmounted(() => {
+  progressStore.flushPersist();
+});
+
 async function onTubeTap(idx: number): Promise<void> {
-  if (state.value.solved || anim.active) return;
+  if (state.value.solved || animActive.value) return;
 
   if (selectedIdx.value === null) {
     if (state.value.tubes[idx].length > 0) {
@@ -137,11 +150,11 @@ async function onTubeTap(idx: number): Promise<void> {
   if (!poured) return;
   state.value = next;
 
-  triggerHaptic(userStore.hapticEnabled);
+  hapticCooldown(userStore.hapticEnabled);
 
   // Pour each ball into the destination tube one at a time so the level rises visibly.
   if (balls.length > 0) {
-    anim.active = true;
+    animActive.value = true;
     // balls[0] is the bottom-most ball of the destination (lands first).
     for (const ball of balls) {
       // Ball leaves the source tube.
@@ -150,17 +163,18 @@ async function onTubeTap(idx: number): Promise<void> {
       // Ball lands in the destination tube and slides into place.
       const dest = displayTubes.value[ball.to];
       dest.push(ball.color);
-      anim.landing = { tube: ball.to, idx: dest.length - 1 };
+      animLanding.value = { tube: ball.to, idx: dest.length - 1 };
       await wait(LAND_TICK);
-      anim.landing = null;
+      animLanding.value = null;
     }
-    anim.active = false;
+    animActive.value = false;
     syncDisplay(); // make sure visual matches game state exactly
   }
 
-  syncHudAndSave();
+  syncHud();
   if (state.value.solved) {
     await new Promise((resolve) => setTimeout(resolve, 300));
+    syncHudAndSave();
     emit("daily-complete");
   }
 }
@@ -176,7 +190,8 @@ function useUndo(): void {
     state.value = prev;
     selectedIdx.value = null;
     syncDisplay();
-    syncHudAndSave();
+    hapticCooldown(userStore.hapticEnabled);
+    syncHud();
   }
 }
 
@@ -187,7 +202,8 @@ function useExtraTube(): void {
   }
   state.value = addExtraTube(state.value);
   syncDisplay();
-  syncHudAndSave();
+  hapticCooldown(userStore.hapticEnabled);
+  syncHud();
 }
 
 function restartLevel(): void {

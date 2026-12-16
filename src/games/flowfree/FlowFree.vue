@@ -83,13 +83,13 @@
 </template>
 
 <script setup lang="ts">
-import { computed, getCurrentInstance, onMounted, ref } from "vue";
+import { computed, getCurrentInstance, onMounted, shallowRef } from "vue";
 import { useI18n } from "vue-i18n";
 import { POWERUP_COSTS } from "@/constants/catalog";
 import { useProgressStore } from "@/stores/progressStore";
 import { useWalletStore } from "@/stores/walletStore";
 import { useUserStore } from "@/stores/userStore";
-import { triggerHaptic } from "@/utils/feedback";
+import { hapticCooldown } from "@/utils/perf";
 import type { GameHudUpdate } from "@/types/game";
 import GameControls from "@/components/common/GameControls.vue";
 import {
@@ -121,7 +121,7 @@ const progressStore = useProgressStore();
 const walletStore = useWalletStore();
 const userStore = useUserStore();
 
-const state = ref<FlowFreeState>(createFlowLevel(1));
+const state = shallowRef<FlowFreeState>(createFlowLevel(1));
 const activeColor = ref<string | null>(null);
 const instance = getCurrentInstance();
 let boardRect: { left: number; top: number; width: number; height: number } | null = null;
@@ -183,10 +183,18 @@ const connectedCount = computed(
     ).length
 );
 
-function syncHudAndSave(): void {
+function syncHud(): void {
   const score = (state.value.level - 1) * 100 + (state.value.solved ? 100 : 0);
   emit("hud-update", { score, level: state.value.level });
-  progressStore.saveGameState("flowfree", state.value, score, state.value.level);
+}
+
+function syncHudAndSave(): void {
+  syncHud();
+  progressStore.saveGameState("flowfree", state.value, scoreForLevel(), state.value.level);
+}
+
+function scoreForLevel(): number {
+  return (state.value.level - 1) * 100 + (state.value.solved ? 100 : 0);
 }
 
 onMounted(() => {
@@ -196,6 +204,10 @@ onMounted(() => {
   }
   syncHudAndSave();
   setTimeout(measureBoard, 150);
+});
+
+onUnmounted(() => {
+  progressStore.flushPersist();
 });
 
 function coordFromPoint(clientX: number, clientY: number): Point | null {
@@ -248,8 +260,8 @@ function handlePointerMove(pt: { x: number; y: number } | null): void {
       activeColor.value = null;
     }
     if (state.value.solved) {
-      triggerHaptic(userStore.hapticEnabled);
-      syncHudAndSave();
+      hapticCooldown(userStore.hapticEnabled);
+      syncHud();
       emit("daily-complete");
     }
   }
@@ -265,7 +277,7 @@ function handlePointerEnd(): void {
     if (activeColor.value && isPairConnected(state.value, activeColor.value)) {
       activeColor.value = null;
     }
-    syncHudAndSave();
+    syncHud();
   }
 }
 
@@ -356,10 +368,10 @@ function onCellTap(row: number, col: number): void {
         activeColor.value = null;
       }
       if (state.value.solved) {
-        triggerHaptic(userStore.hapticEnabled);
+        hapticCooldown(userStore.hapticEnabled);
         emit("daily-complete");
       }
-      syncHudAndSave();
+      syncHud();
       return;
     }
 
@@ -380,7 +392,7 @@ function onCellTap(row: number, col: number): void {
   const res = startFlowPath(state.value, pt);
   state.value = res.state;
   activeColor.value = res.activeColor;
-  syncHudAndSave();
+  syncHud();
 }
 
 function endpointColor(row: number, col: number): string | null {
@@ -424,8 +436,8 @@ function useHint(): void {
   const res = applyFlowHint(state.value);
   if (res.applied) {
     state.value = res.state;
-    triggerHaptic(userStore.hapticEnabled);
-    syncHudAndSave();
+    hapticCooldown(userStore.hapticEnabled);
+    syncHud();
     if (state.value.solved) {
       emit("daily-complete");
     }

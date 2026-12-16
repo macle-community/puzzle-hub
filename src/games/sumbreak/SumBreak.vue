@@ -43,13 +43,13 @@
 </template>
 
 <script setup lang="ts">
-import { onMounted, ref } from "vue";
+import { onMounted, onUnmounted, shallowRef } from "vue";
 import { useI18n } from "vue-i18n";
 import { POWERUP_COSTS } from "@/constants/catalog";
 import { useProgressStore } from "@/stores/progressStore";
 import { useWalletStore } from "@/stores/walletStore";
 import { useUserStore } from "@/stores/userStore";
-import { triggerHaptic } from "@/utils/feedback";
+import { hapticCooldown } from "@/utils/perf";
 import type { GameHudUpdate } from "@/types/game";
 import GameControls from "@/components/common/GameControls.vue";
 import {
@@ -72,7 +72,7 @@ const progressStore = useProgressStore();
 const walletStore = useWalletStore();
 const userStore = useUserStore();
 
-const state = ref<SumBreakState>(createInitialSumBreakState());
+const state = shallowRef<SumBreakState>(createInitialSumBreakState());
 const hintDir = ref<SumBreakDirection | null>(null);
 let startX = 0;
 let startY = 0;
@@ -94,7 +94,7 @@ const BUBBLE_COLORS: Record<number, string> = {
 
 function bubbleStyle(val: number): Record<string, string> {
   const tier = Math.min(8, Math.max(1, Math.log2(val)));
-  const size = 64 + tier * 10; // proportional bubble radius
+  const size = 64 + tier * 10;
   return {
     width: `${size}rpx`,
     height: `${size}rpx`,
@@ -102,11 +102,19 @@ function bubbleStyle(val: number): Record<string, string> {
   };
 }
 
-function syncHudAndSave(): void {
+function syncHud(): void {
   emit("hud-update", { score: state.value.score });
+}
+
+function syncHudAndSave(): void {
+  syncHud();
   progressStore.saveGameState("sumbreak", state.value, state.value.score, 1);
+}
+
+function checkDailyComplete(): void {
   if (state.value.grid.some((r) => r.some((v) => v >= 512)) && !dailyClaimed) {
     dailyClaimed = true;
+    syncHudAndSave();
     emit("daily-complete");
   }
 }
@@ -117,6 +125,10 @@ onMounted(() => {
     state.value = saved;
   }
   syncHudAndSave();
+});
+
+onUnmounted(() => {
+  progressStore.flushPersist();
 });
 
 function onTouchStart(e: TouchEvent): void {
@@ -149,8 +161,9 @@ function applyMove(dir: SumBreakDirection): void {
   const { state: next, moved } = moveSumBreak(state.value, dir);
   if (!moved) return;
   state.value = next;
-  triggerHaptic(userStore.hapticEnabled);
-  syncHudAndSave();
+  hapticCooldown(userStore.hapticEnabled);
+  syncHud();
+  checkDailyComplete();
 }
 
 function useUndo(): void {
@@ -162,7 +175,8 @@ function useUndo(): void {
   const prev = undoSumBreak(state.value);
   if (prev) {
     state.value = prev;
-    syncHudAndSave();
+    hapticCooldown(userStore.hapticEnabled);
+    syncHud();
   }
 }
 

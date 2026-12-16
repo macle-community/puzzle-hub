@@ -140,7 +140,7 @@
 </template>
 
 <script setup lang="ts">
-import { computed, ref } from "vue";
+import { computed, ref, onHide } from "vue";
 import { onLoad } from "@dcloudio/uni-app";
 import { useI18n } from "vue-i18n";
 import { GAME_MAP, isValidGameId } from "@/constants/games";
@@ -169,7 +169,6 @@ import LudoArena from "@/games/ludoarena/LudoArena.vue";
 
 const { t } = useI18n();
 const progressStore = useProgressStore();
-
 const gameId = ref<GameId>("g2048");
 const isDaily = ref(false);
 const currentScore = ref(0);
@@ -200,6 +199,10 @@ function onDailyComplete(): void {
     });
   }
 }
+
+onHide(() => {
+  progressStore.flushPersist();
+});
 </script>
 
 <style scoped>

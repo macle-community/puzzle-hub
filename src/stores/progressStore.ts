@@ -19,6 +19,7 @@ interface PersistedProgress {
 
 const STORAGE_KEY = "ethio_puzzle_progress_v1";
 const DAILY_REWARD_COINS = 15;
+const PERSIST_DEBOUNCE_MS = 2000;
 
 function todayIsoDate(): string {
   return new Date().toISOString().slice(0, 10);
@@ -38,6 +39,9 @@ function getDailyGameForDate(dateStr: string): GameId {
 /**
  * Manages per-game high scores, unlocked levels, offline auto-save state,
  * and Daily Challenge completion rewards.
+ *
+ * Performance: persistence is debounced (2s) and gated behind a dirty flag so
+ * games no longer write to storage on every move.
  */
 export const useProgressStore = defineStore("progress", () => {
   const initial = readStorage<PersistedProgress>(STORAGE_KEY, {
@@ -47,12 +51,36 @@ export const useProgressStore = defineStore("progress", () => {
 
   const records = ref<Partial<Record<GameId, GameRecord>>>(initial.records);
   const dailyCompletedDate = ref<string | null>(initial.dailyCompletedDate);
+  let dirty = false;
+  let persistTimer: ReturnType<typeof setTimeout> | null = null;
 
-  function persist(): void {
+  function schedulePersist(): void {
+    if (persistTimer) return;
+    persistTimer = setTimeout(() => {
+      persistTimer = null;
+      if (dirty) {
+        dirty = false;
+        persistNow();
+      }
+    }, PERSIST_DEBOUNCE_MS);
+  }
+
+  function persistNow(): void {
     writeStorage<PersistedProgress>(STORAGE_KEY, {
       records: records.value,
       dailyCompletedDate: dailyCompletedDate.value,
     });
+  }
+
+  function flushPersist(): void {
+    if (persistTimer) {
+      clearTimeout(persistTimer);
+      persistTimer = null;
+    }
+    if (dirty) {
+      dirty = false;
+      persistNow();
+    }
   }
 
   const dailyGameId = computed<GameId>(() => getDailyGameForDate(todayIsoDate()));
@@ -72,6 +100,10 @@ export const useProgressStore = defineStore("progress", () => {
     );
   }
 
+  /**
+   * Mark game state as dirty. The actual storage write is debounced.
+   * Call flushPersist() on game over / page hide / level complete to force write.
+   */
   function saveGameState<T>(
     gameId: GameId,
     state: T,
@@ -85,7 +117,8 @@ export const useProgressStore = defineStore("progress", () => {
       savedState: state,
       updatedAt: new Date().toISOString(),
     };
-    persist();
+    dirty = true;
+    schedulePersist();
   }
 
   function clearSavedState(gameId: GameId): void {
@@ -95,7 +128,8 @@ export const useProgressStore = defineStore("progress", () => {
       savedState: null,
       updatedAt: new Date().toISOString(),
     };
-    persist();
+    dirty = true;
+    schedulePersist();
   }
 
   function tryClaimDailyReward(gameId: GameId): boolean {
@@ -104,8 +138,10 @@ export const useProgressStore = defineStore("progress", () => {
       return false;
     }
     dailyCompletedDate.value = today;
-    persist();
+    dirty = true;
+    schedulePersist();
     useWalletStore().addCoins(DAILY_REWARD_COINS, "DAILY_REWARD");
+    flushPersist(); // immediate: reward must persist before coins are credited
     return true;
   }
 
@@ -117,5 +153,6 @@ export const useProgressStore = defineStore("progress", () => {
     saveGameState,
     clearSavedState,
     tryClaimDailyReward,
+    flushPersist,
   };
 });

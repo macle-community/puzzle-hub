@@ -61,13 +61,13 @@
 </template>
 
 <script setup lang="ts">
-import { computed, getCurrentInstance, onMounted, ref } from "vue";
+import { computed, getCurrentInstance, onMounted, onUnmounted, shallowRef } from "vue";
 import { useI18n } from "vue-i18n";
 import { POWERUP_COSTS } from "@/constants/catalog";
 import { useProgressStore } from "@/stores/progressStore";
 import { useWalletStore } from "@/stores/walletStore";
 import { useUserStore } from "@/stores/userStore";
-import { triggerHaptic } from "@/utils/feedback";
+import { hapticCooldown } from "@/utils/perf";
 import type { GameHudUpdate } from "@/types/game";
 import GameControls from "@/components/common/GameControls.vue";
 import {
@@ -95,7 +95,7 @@ const progressStore = useProgressStore();
 const walletStore = useWalletStore();
 const userStore = useUserStore();
 
-const state = ref<Link2248State>(createInitial2248State());
+const state = shallowRef<Link2248State>(createInitial2248State());
 const chain = ref<LinkCoord[]>([]);
 const toolMode = ref<"none" | "swap" | "smash">("none");
 const swapFirst = ref<LinkCoord | null>(null);
@@ -123,11 +123,19 @@ function tileColor(val: number): string {
   return TILE_COLORS[val] || "#0F172A";
 }
 
-function syncHudAndSave(): void {
+function syncHud(): void {
   emit("hud-update", { score: state.value.score });
+}
+
+function syncHudAndSave(): void {
+  syncHud();
   progressStore.saveGameState("link2248", state.value, state.value.score, 1);
+}
+
+function checkDailyComplete(): void {
   if (state.value.maxTile >= 256 && !dailyClaimed) {
     dailyClaimed = true;
+    syncHudAndSave();
     emit("daily-complete");
   }
 }
@@ -156,6 +164,10 @@ onMounted(() => {
   }
   syncHudAndSave();
   setTimeout(measureBoard, 150);
+});
+
+onUnmounted(() => {
+  progressStore.flushPersist();
 });
 
 function coordFromTouch(e: TouchEvent): LinkCoord | null {
@@ -194,7 +206,7 @@ function onTouchMove(e: TouchEvent): void {
 
   if (canExtendChain(state.value.grid, chain.value, pt)) {
     chain.value = [...chain.value, pt];
-    triggerHaptic(userStore.hapticEnabled);
+    hapticCooldown(userStore.hapticEnabled);
   }
 }
 
@@ -202,8 +214,9 @@ function onTouchEnd(): void {
   if (chain.value.length >= 2) {
     const { state: next } = commitChain2248(state.value, chain.value);
     state.value = next;
-    triggerHaptic(userStore.hapticEnabled);
-    syncHudAndSave();
+    hapticCooldown(userStore.hapticEnabled);
+    syncHud();
+    checkDailyComplete();
   }
   chain.value = [];
 }
@@ -230,8 +243,8 @@ function onTileTap(row: number, col: number): void {
     }
     state.value = smashTile2248(state.value, { row, col });
     toolMode.value = "none";
-    triggerHaptic(userStore.hapticEnabled);
-    syncHudAndSave();
+    hapticCooldown(userStore.hapticEnabled);
+    syncHud();
     return;
   }
 
@@ -253,8 +266,8 @@ function onTileTap(row: number, col: number): void {
     state.value = swapTiles2248(state.value, swapFirst.value, { row, col });
     swapFirst.value = null;
     toolMode.value = "none";
-    triggerHaptic(userStore.hapticEnabled);
-    syncHudAndSave();
+    hapticCooldown(userStore.hapticEnabled);
+    syncHud();
   }
 }
 

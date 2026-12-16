@@ -82,13 +82,13 @@
 </template>
 
 <script setup lang="ts">
-import { computed, onMounted, ref } from "vue";
+import { computed, onMounted, onUnmounted, shallowRef } from "vue";
 import { useI18n } from "vue-i18n";
 import { POWERUP_COSTS } from "@/constants/catalog";
 import { useProgressStore } from "@/stores/progressStore";
 import { useWalletStore } from "@/stores/walletStore";
 import { useUserStore } from "@/stores/userStore";
-import { triggerHaptic } from "@/utils/feedback";
+import { hapticCooldown } from "@/utils/perf";
 import type { GameHudUpdate } from "@/types/game";
 import GameControls from "@/components/common/GameControls.vue";
 import {
@@ -115,17 +115,25 @@ const progressStore = useProgressStore();
 const walletStore = useWalletStore();
 const userStore = useUserStore();
 
-const state = ref<WordleState>(createWordleGame("en", 1));
+const state = shallowRef<WordleState>(createWordleGame("en", 1));
 const hintInfo = ref<{ index: number; char: string } | null>(null);
 
 const keyboardRows = computed(() =>
   state.value.lang === "am" ? AM_KEYBOARD_ROWS : EN_KEYBOARD_ROWS
 );
 
-function syncHudAndSave(): void {
+function syncHud(): void {
   const score = (state.value.level - 1) * 100 + (state.value.won ? 100 : 0);
   emit("hud-update", { score, level: state.value.level });
-  progressStore.saveGameState("wordle", state.value, score, state.value.level);
+}
+
+function syncHudAndSave(): void {
+  syncHud();
+  progressStore.saveGameState("wordle", state.value, scoreForLevel(), state.value.level);
+}
+
+function scoreForLevel(): number {
+  return (state.value.level - 1) * 100 + (state.value.won ? 100 : 0);
 }
 
 onMounted(() => {
@@ -134,6 +142,10 @@ onMounted(() => {
     state.value = saved;
   }
   syncHudAndSave();
+});
+
+onUnmounted(() => {
+  progressStore.flushPersist();
 });
 
 function switchLang(lang: WordleLang): void {
@@ -174,9 +186,10 @@ function onSubmit(): void {
   if (!res.submitted) return;
   state.value = res.state;
   hintInfo.value = null;
-  triggerHaptic(userStore.hapticEnabled);
-  syncHudAndSave();
+  hapticCooldown(userStore.hapticEnabled);
+  syncHud();
   if (state.value.won) {
+    syncHudAndSave();
     emit("daily-complete");
   }
 }

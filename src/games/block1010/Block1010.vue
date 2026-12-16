@@ -80,13 +80,13 @@
 </template>
 
 <script setup lang="ts">
-import { getCurrentInstance, onMounted, ref } from "vue";
+import { getCurrentInstance, onMounted, onUnmounted, shallowRef } from "vue";
 import { useI18n } from "vue-i18n";
 import { POWERUP_COSTS } from "@/constants/catalog";
 import { useProgressStore } from "@/stores/progressStore";
 import { useWalletStore } from "@/stores/walletStore";
 import { useUserStore } from "@/stores/userStore";
-import { triggerHaptic } from "@/utils/feedback";
+import { hapticCooldown } from "@/utils/perf";
 import type { GameHudUpdate } from "@/types/game";
 import GameControls from "@/components/common/GameControls.vue";
 import {
@@ -112,7 +112,7 @@ const progressStore = useProgressStore();
 const walletStore = useWalletStore();
 const userStore = useUserStore();
 
-const state = ref<Block1010State>(createInitial1010State());
+const state = shallowRef<Block1010State>(createInitial1010State());
 const selectedHandIdx = ref<number | null>(null);
 const bombMode = ref(false);
 const ghostAnchor = ref<{ row: number; col: number } | null>(null);
@@ -131,11 +131,19 @@ function hasCell(
   return cells.some(([cr, cc]) => cr === r && cc === c);
 }
 
-function syncHudAndSave(): void {
+function syncHud(): void {
   emit("hud-update", { score: state.value.score });
+}
+
+function syncHudAndSave(): void {
+  syncHud();
   progressStore.saveGameState("block1010", state.value, state.value.score, 1);
+}
+
+function checkDailyComplete(): void {
   if (state.value.score >= 150 && !dailyClaimed) {
     dailyClaimed = true;
+    syncHudAndSave();
     emit("daily-complete");
   }
 }
@@ -164,6 +172,10 @@ onMounted(() => {
   }
   syncHudAndSave();
   setTimeout(measureBoard, 150);
+});
+
+onUnmounted(() => {
+  progressStore.flushPersist();
 });
 
 function selectHand(idx: number): void {
@@ -235,8 +247,9 @@ function onCellTap(row: number, col: number): void {
     }
     state.value = bomb3x3_1010(state.value, row, col);
     bombMode.value = false;
-    triggerHaptic(userStore.hapticEnabled);
-    syncHudAndSave();
+    hapticCooldown(userStore.hapticEnabled);
+    syncHud();
+    checkDailyComplete();
     return;
   }
 
@@ -250,8 +263,9 @@ function tryPlace(handIdx: number, row: number, col: number): void {
   if (!placed) return;
   state.value = next;
   selectedHandIdx.value = null;
-  triggerHaptic(userStore.hapticEnabled);
-  syncHudAndSave();
+  hapticCooldown(userStore.hapticEnabled);
+  syncHud();
+  checkDailyComplete();
 }
 
 function useRefresh(): void {
@@ -261,7 +275,8 @@ function useRefresh(): void {
   }
   state.value = refreshHand1010(state.value);
   selectedHandIdx.value = null;
-  syncHudAndSave();
+  hapticCooldown(userStore.hapticEnabled);
+  syncHud();
 }
 
 function restart(): void {

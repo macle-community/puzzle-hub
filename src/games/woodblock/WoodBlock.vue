@@ -140,13 +140,13 @@
 </template>
 
 <script setup lang="ts">
-import { computed, getCurrentInstance, onMounted, onUnmounted, ref } from "vue";
+import { computed, getCurrentInstance, onMounted, onUnmounted, shallowRef } from "vue";
 import { useI18n } from "vue-i18n";
 import { POWERUP_COSTS } from "@/constants/catalog";
 import { useProgressStore } from "@/stores/progressStore";
 import { useWalletStore } from "@/stores/walletStore";
 import { useUserStore } from "@/stores/userStore";
-import { triggerHaptic } from "@/utils/feedback";
+import { hapticCooldown } from "@/utils/perf";
 import type { GameHudUpdate } from "@/types/game";
 import {
   WALL_CELL,
@@ -177,7 +177,7 @@ const progressStore = useProgressStore();
 const walletStore = useWalletStore();
 const userStore = useUserStore();
 
-const state = ref<WoodBlockState>(createInitialWoodBlockState(1, 0));
+const state = shallowRef<WoodBlockState>(createInitialWoodBlockState(1, 0));
 const selectedPieceId = ref<string | null>(null);
 const showLevelModal = ref(false);
 const ghostAnchor = ref<{ row: number; col: number } | null>(null);
@@ -189,7 +189,8 @@ const highestUnlocked = computed(() =>
 
 let boardRect: { left: number; top: number; width: number; height: number } | null = null;
 let draggingPieceId: string | null = null;
-let timerHandle: ReturnType<typeof setInterval> | null = null;
+let timerHandle: ReturnType<typeof setTimeout> | null = null;
+let lastTick = 0;
 let dailyClaimed = false;
 
 const cellSizeRpx = computed(() =>
@@ -210,8 +211,12 @@ function hasCell(
   return cells.some(([cr, cc]) => cr === r && cc === c);
 }
 
-function syncHudAndSave(): void {
+function syncHud(): void {
   emit("hud-update", { score: state.value.score, level: state.value.level });
+}
+
+function syncHudAndSave(): void {
+  syncHud();
   const unlockedLevel = state.value.won
     ? state.value.level + 1
     : state.value.level;
@@ -252,17 +257,28 @@ function measureBoard(): void {
 
 function startTimer(): void {
   stopTimer();
-  timerHandle = setInterval(() => {
-    if (!state.value.won && !state.value.timeUp) {
-      state.value = tickWoodTimer(state.value, 1);
-    }
-  }, 1000);
+  lastTick = Date.now();
+  timerLoop();
 }
 
 function stopTimer(): void {
   if (timerHandle !== null) {
-    clearInterval(timerHandle);
+    clearTimeout(timerHandle);
     timerHandle = null;
+  }
+}
+
+function timerLoop(): void {
+  const now = Date.now();
+  if (now - lastTick >= 1000) {
+    if (!state.value.won && !state.value.timeUp) {
+      state.value = tickWoodTimer(state.value, 1);
+      syncHud();
+    }
+    lastTick = now;
+  }
+  if (!state.value.won && !state.value.timeUp) {
+    timerHandle = setTimeout(timerLoop, 16);
   }
 }
 
@@ -281,6 +297,7 @@ onMounted(() => {
 
 onUnmounted(() => {
   stopTimer();
+  progressStore.flushPersist();
 });
 
 function selectPiece(pieceId: string): void {
@@ -349,8 +366,8 @@ function onCellTap(row: number, col: number): void {
   if (cellVal && cellVal !== WALL_CELL) {
     state.value = removeWoodPiece(state.value, cellVal);
     selectedPieceId.value = cellVal;
-    triggerHaptic(userStore.hapticEnabled);
-    syncHudAndSave();
+    hapticCooldown(userStore.hapticEnabled);
+    syncHud();
     return;
   }
 
@@ -364,12 +381,14 @@ function tryPlace(pieceId: string, row: number, col: number): void {
   if (!placed) return;
   state.value = next;
   selectedPieceId.value = null;
-  triggerHaptic(userStore.hapticEnabled);
+  hapticCooldown(userStore.hapticEnabled);
   if (won && props.isDaily && !dailyClaimed) {
     dailyClaimed = true;
+    syncHudAndSave();
     emit("daily-complete");
+    return;
   }
-  syncHudAndSave();
+  syncHud();
 }
 
 function useHint(): void {
@@ -382,12 +401,14 @@ function useHint(): void {
   if (applied) {
     state.value = next;
     selectedPieceId.value = null;
-    triggerHaptic(userStore.hapticEnabled);
+    hapticCooldown(userStore.hapticEnabled);
     if (next.won && props.isDaily && !dailyClaimed) {
       dailyClaimed = true;
+      syncHudAndSave();
       emit("daily-complete");
+      return;
     }
-    syncHudAndSave();
+    syncHud();
   }
 }
 
@@ -398,8 +419,8 @@ function useTimeBoost(): void {
     return;
   }
   state.value = addWoodTimeBoost(state.value, 30);
-  triggerHaptic(userStore.hapticEnabled);
-  syncHudAndSave();
+  hapticCooldown(userStore.hapticEnabled);
+  syncHud();
 }
 
 function restartLevel(): void {
