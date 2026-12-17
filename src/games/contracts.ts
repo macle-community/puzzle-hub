@@ -123,3 +123,35 @@ export interface IGameComposable<TState extends IGameState> {
     off: (type: string, handler: (e: GameEvent) => void) => void;
   };
 }
+
+/** ---------------------------------------------------------------------------
+ *  View Layer Contract
+ * --------------------------------------------------------------------------*/
+
+/**
+ * IViewComposable is the ONLY surface a view layer may consume.
+ *
+ * Views must NOT:
+ * - Import Pinia stores directly
+ * - Call uni.* APIs directly
+ * - Create local reactive game state (ref/reactive/shallowRef for game data)
+ * - Mutate state directly (state is Readonly)
+ *
+ * Views MAY:
+ * - Read state (read-only)
+ * - Call actions (bound functions)
+ * - Subscribe to events
+ */
+export interface IViewComposable<TState, TActions extends Record<string, (...args: any[]) => void>> {
+  /** Read-only reactive state. Views cannot mutate this directly. */
+  readonly state: Readonly<TState>;
+
+  /** Bound action functions. Views dispatch through these only. */
+  readonly actions: TActions;
+
+  /** Event subscription. */
+  readonly events: {
+    on: (type: string, handler: (e: any) => void) => void;
+    off: (type: string, handler: (e: any) => void) => void;
+  };
+}

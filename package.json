@@ -14,6 +14,7 @@
     "build:h5": "NODE_OPTIONS='--require ./scripts/os-patch.cjs' uni build",
     "type-check": "vue-tsc --noEmit",
     "test": "vitest run",
+    "validate:arch": "node scripts/validate-architecture.js",
     "postinstall": "npx -y skills add uni-helper/skills --skill uni-app --yes --global && npx -y skills add uni-helper/skills --skill uni-helper --yes --global"
   },
   "dependencies": {

@@ -69,5 +69,55 @@ module.exports = {
           "Direct uni.* API calls are forbidden in game components. Use infrastructure adapters (IHaptics, IAudio, IGamePersistence) instead.",
       },
     ],
+
+    // -----------------------------------------------------------------------
+    // Layer 4 (View): Standalone views must not import Pinia stores
+    // -----------------------------------------------------------------------
+    "import/no-restricted-paths": [
+      "error",
+      {
+        zones: [
+          {
+            target: ["./src/games/**/standalone/**"],
+            allow: [
+              "../utils/perf",
+              "../contracts",
+              "./engine",
+              "./types",
+              "./store",
+              "./use*",
+              "vue-i18n",
+              "@dcloudio/uni-ui",
+            ],
+            message:
+              "Standalone views must not import Pinia stores or shell components. Use GameStore via composables only.",
+          },
+        ],
+      },
+    ],
+
+    // -----------------------------------------------------------------------
+    // Layer 4 (View): No local reactive game state in views
+    // -----------------------------------------------------------------------
+    "no-restricted-syntax": [
+      "error",
+      {
+        selector:
+          "VariableDeclarator[id.name=/^(state|game|grid|board|score|level|pieces|tiles)$/] init[callee.name=/^(ref|reactive|shallowRef)$/]",
+        message:
+          "Do not create local reactive game state in views. Use state from the composable.",
+      },
+    ],
+
+    // -----------------------------------------------------------------------
+    // Layer 4 (View): Views must use createViewGuard or IViewComposable typing
+    // -----------------------------------------------------------------------
+    "no-restricted-syntax": [
+      "error",
+      {
+        selector: "Program",
+        message: "View-layer enforce rule placeholder (see validate-architecture.js)",
+      },
+    ],
   },
 };

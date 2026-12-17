@@ -56,6 +56,37 @@ function checkVueComponent(game, vuePath) {
   }
 }
 
+/**
+ * Check view-layer rules for standalone game components.
+ * Views must be thin: no Pinia, no direct uni.*, no local reactive game state,
+ * and must use createViewGuard or IViewComposable typing.
+ */
+function checkViewLayer(game, vuePath) {
+  const content = fs.readFileSync(vuePath, "utf8");
+  const basename = path.basename(vuePath);
+
+  // 1. No @/stores imports
+  if (/from\s+["']@\/stores\//.test(content)) {
+    addViolation(`${game}/${basename} imports Pinia stores. Use GameStore via composable.`);
+  }
+
+  // 2. No direct uni.* calls (without #ifdef guard)
+  if (/\buni\.\w+\(/.test(content) && !content.includes("#ifdef")) {
+    addViolation(`${game}/${basename} calls uni.* directly. Use infrastructure adapters via composables.`);
+  }
+
+  // 3. No local reactive game state (ref/reactive/shallowRef for game data)
+  const localStatePattern = /(const|let)\s+(state|game|grid|board|score|level|pieces|tiles)\s*=\s*(ref|reactive|shallowRef)\(/;
+  if (localStatePattern.test(content)) {
+    addViolation(`${game}/${basename} declares local reactive game state. Use state from the composable.`);
+  }
+
+  // 4. Must use createViewGuard or explicitly reference IViewComposable
+  if (!/createViewGuard|IViewComposable/.test(content)) {
+    addViolation(`${game}/${basename} does not use createViewGuard or IViewComposable. Views must be guarded at the boundary.`);
+  }
+}
+
 /** Check that index.ts exports a gamePlugin. */
 function checkIndexFile(game, indexPath) {
   if (!fs.existsSync(indexPath)) return;
@@ -98,6 +129,7 @@ function validate() {
       .filter((f) => f.endsWith(".vue"));
     for (const vf of vueFiles) {
       checkVueComponent(game, path.join(gameDir, vf));
+      checkViewLayer(game, path.join(gameDir, vf));
     }
 
     // Index/plugin check
