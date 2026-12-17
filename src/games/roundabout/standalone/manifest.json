@@ -1,0 +1,24 @@
+{
+  "name": "Roundabout Rush",
+  "appid": "wx_roundabout_001",
+  "description": "Roundabout Rush Puzzle Game",
+  "versionName": "1.0.0",
+  "versionCode": "100",
+  "h5": {
+    "title": "Roundabout Rush",
+    "router": {
+      "mode": "hash"
+    }
+  },
+  "mp-weixin": {
+    "appid": "wx_roundabout_001",
+    "setting": {
+      "urlCheck": false
+    },
+    "usingComponents": true
+  },
+  "uniStatistics": {
+    "enable": false
+  },
+  "vueVersion": "3"
+}
