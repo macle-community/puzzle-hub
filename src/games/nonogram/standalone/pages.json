@@ -1,0 +1,19 @@
+{
+  "pages": [
+    {
+      "path": "index",
+      "style": {
+        "navigationBarTitleText": "Nonogram",
+        "navigationBarBackgroundColor": "#0F172A",
+        "navigationBarTextStyle": "white",
+        "backgroundColor": "#F8FAFC"
+      }
+    }
+  ],
+  "globalStyle": {
+    "navigationBarTextStyle": "white",
+    "navigationBarTitleText": "Nonogram",
+    "navigationBarBackgroundColor": "#0F172A",
+    "backgroundColor": "#F8FAFC"
+  }
+}
