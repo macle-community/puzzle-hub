@@ -1,6 +1,8 @@
 # Ethio Game Zone — Architecture & Development Guide
 
 > For team members and AI agents building on the Ethio Game Zone uni-app project targeting WeChat Mini Program (`mp-weixin`) and H5.
+>
+> **Dual-mode deployment:** Game Zone shell for development; each game independently deployed for production.
 
 ---
 
@@ -11,11 +13,18 @@
 - **Framework:** uni-app (Vue 3 + `<script setup>`)
 - **Build tool:** Vite (`@dcloudio/vite-plugin-uni`)
 - **Platforms:** WeChat Mini Program (`mp-weixin`), H5
-- **State management:** Pinia
+- **State management:** Pinia (Dev shell only); Local storage (Standalone prod)
 - **Internationalization:** vue-i18n
 - **UI Framework:** `@dcloudio/uni-ui` (auto-imported via easycom)
 - **Styling:** `rpx` for layout spacing, `px` for fonts
 - **Package manager:** npm (`package-lock.json`)
+
+### Dual Deployment Modes
+
+| Mode | Purpose | Entry | Stores | Build Command |
+|------|---------|-------|--------|---------------|
+| **Dev (Game Zone Shell)** | Local dev & testing | `src/pages/play/` + `src/subpackages/*` | Pinia (shared) | `npm run dev:weixin` |
+| **Prod (Standalone)** | Independent publication | `src/games/<id>/standalone/main.ts` | Local storage only | `node scripts/build-game.js <id>` |
 
 **Core game loop:** Select game → play → earn coins → spend coins on power-ups / VIP → track high scores & daily challenges.
 
@@ -25,57 +34,68 @@
 
 ```
 src/
-├── App.vue                 # App root
-├── main.ts                 # App entry
-├── manifest.json           # uni-app manifest
-├── pages.json              # Pages config + easycom
-├── pages/                  # Shell pages (index, play, shop, profile)
+├── App.vue                 # Game Zone shell app root (dev only)
+├── main.ts                 # Game Zone shell entry (dev only)
+├── manifest.json           # Game Zone shared manifest (dev only)
+├── pages.json              # Game Zone pages config + easycom (dev only)
+├── pages/                  # Shell pages (index, play, shop, profile) — DEV ONLY
 │   ├── index/
 │   ├── play/
 │   ├── shop/
 │   └── profile/
-├── subpackages/            # 16 game subpackages (g2048, watersort, ...)
+├── subpackages/            # 16 game subpackages (routed via play host) — DEV ONLY
 │   └── <game>/
-│       └── index.vue       # Game entry (routed via /subpackages/<game>/index)
-├── games/                  # Shared game component implementations
-│   ├── g2048/
-│   ├── watersort/
-│   ├── block1010/
-│   ├── woodblock/
-│   ├── flowfree/
-│   ├── tencrush/
-│   ├── link2248/
-│   ├── nonogram/
-│   ├── sumbreak/
-│   ├── tango/
-│   ├── wordpath/
-│   ├── wordle/
-│   ├── zip/
-│   ├── arrowescape/
-│   ├── roundabout/
-│   └── ludoarena/
-├── components/
+│       └── index.vue
+├── games/                  # All game implementations (shared engine + standalone)
+│   ├── <gameid>/                 # Per-game directory
+│   │   ├── engine.ts             # Layer 2: pure game rules (no Vue/uni imports)
+│   │   ├── types.ts              # Layer 2: state and action types
+│   │   ├── contracts.ts          # (optional) game-specific interfaces
+│   │   ├── index.ts              # Exports IGameComponentPlugin for Game Zone
+│   │   ├── __tests__/            # Unit tests for engine
+│   │   └── standalone/           # Layer 4: production-ready standalone game
+│   │       ├── main.ts           # Standalone entry point
+│   │       ├── App.vue           # Standalone app root
+│   │       ├── pages.json        # Standalone page config (own page only)
+│   │       ├── manifest.json     # Standalone manifest (OWN appid, OWN name)
+│   │       ├── index.vue         # Standalone game page (self-contained)
+│   │       ├── store.ts          # Local storage wrapper (NOT Pinia)
+│   │       └── components/       # Game-specific UI components only
+├── components/             # Shell components — DEV ONLY
 │   ├── common/             # GameHUD, GameControls, TutorialModal, etc.
 │   └── shop/               # CoinShopModal, etc.
-├── stores/                 # Pinia stores (progress, wallet, user)
+├── stores/                 # Pinia stores — DEV ONLY
+│   ├── progressStore.ts
+│   ├── walletStore.ts
+│   └── userStore.ts
 ├── utils/                  # perf, storage, feedback, etc.
+├── infrastructure/         # uni-app API adapters (haptics, audio, storage)
 ├── constants/              # games, catalog
 ├── locale/                 # i18n setup
 └── types/                  # TypeScript types
+```
+
+Build output:
+```
+dist/
+└── games/
+    ├── g2048/          # Standalone build for g2048
+    ├── watersort/      # Standalone build for watersort
+    └── ...             # One folder per game
 ```
 
 ---
 
 ## 3. Coding Standards (Mandatory)
 
-These rules are enforced in `AGENTS.md` and must be followed by all contributors and AI agents.
-
-### 3.1 uni-ui Components (Required)
+### 3.1 uni-ui Components (Required — Game Zone Shell Only)
 
 - Always prefer `@dcloudio/uni-ui` components (`<uni-card>`, `<uni-forms>`, `<uni-easyinput>`, `<uni-list>`, `<uni-popup>`, `<uni-icons>`, …) over custom UI or standard HTML tags.
 - **Standard HTML tags (`<div>`, `<span>`, `<button>`, etc.) are NOT valid in WeChat Mini Programs.** Use `<view>`, `<text>`, `<button>`, `<scroll-view>`, `<switch>`, etc.
 - Rely on `easycom` auto-importing configured in `src/pages.json`. **Do not** manually import `uni-*` components in `<script setup>`.
 - Use `rpx` for layout spacing. Fonts may use `px`.
+
+**Standalone games** may use plain uni-app components without easycom (they have their own `pages.json` and `manifest.json`).
 
 ### 3.2 Platform Conditionals
 
@@ -136,15 +156,15 @@ export class DirtySaver { mark(), flushNow(), schedule(), cancel() }
 export function rafLoop(step: (t: number) => void)
 ```
 
-#### 4.2.2 Store Changes (`src/stores/progressStore.ts`)
+#### 4.2.2 Game Zone Store Changes (`src/stores/progressStore.ts`)
 
 - **Debounced persistence:** `saveGameState()` now marks a dirty flag and schedules a write after 2s instead of writing immediately.
 - **`flushPersist()`:** Forced immediate write. Call on game over, level complete, daily reward, and page `onHide`.
-- **Immediate writes only when necessary:** `tryClaimDailyReward()` still flushes immediately because coin rewards must persist before credit.
+- **Dev shell only:** Standalone games do NOT use Pinia stores.
 
 #### 4.2.3 Game Component Pattern (Applied to All 16 Games)
 
-Every game now follows this optimized structure:
+**Game Zone Shell version:**
 
 ```vue
 <script setup lang="ts">
@@ -174,35 +194,33 @@ onUnmounted(() => {
 
 // On every move:
 state.value = next;
-hapticCooldown(userStore.hapticEnabled); // cooldown prevents spam
-syncHud(); // no save here
+hapticCooldown(userStore.hapticEnabled);
+syncHud();
+</script>
 ```
 
-**Key changes per game:**
+**Standalone version:**
 
-| Game | Specific Optimizations |
-|------|----------------------|
-| `g2048` | `shallowRef`, `hapticCooldown`, split `syncHud`/`syncHudAndSave`, `onUnmounted` flush |
-| `watersort` | `shallowRef` for state + displayTubes, `onUnmounted` flush, haptic cooldown |
-| `block1010` | `shallowRef`, `hapticCooldown`, `onUnmounted` flush |
-| `woodblock` | `shallowRef`, **`setInterval` → timestamp-based `setTimeout(16)` loop**, `onUnmounted` stop timer + flush |
-| `flowfree` | `shallowRef`, split sync/save, `onUnmounted` flush |
-| `tencrush` | `shallowRef`, split sync/save, `onUnmounted` flush |
-| `link2248` | `shallowRef`, haptic cooldown on chain extend, split sync/save |
-| `nonogram` | `shallowRef`, haptic cooldown, split sync/save |
-| `sumbreak` | `shallowRef`, haptic cooldown, split sync/save |
-| `tango` | `shallowRef`, haptic cooldown, split sync/save |
-| `wordpath` | `shallowRef`, haptic cooldown, split sync/save |
-| `wordle` | `shallowRef`, haptic cooldown on submit, split sync/save |
-| `zip` | `shallowRef`, haptic cooldown, split sync/save |
-| `arrowescape` | `hapticCooldown` replaced inline `uni.vibrateShort` |
-| `roundabout` | Already used `shallowRef`; added `hapticCooldown` on crash |
-| `ludoarena` | No per-frame persistence; follows existing store pattern |
+```vue
+<script setup lang="ts">
+import { onMounted, onUnmounted, shallowRef } from "vue";
+import { hapticCooldown } from "@/utils/perf";
+import { GameStore } from "./store";
 
-#### 4.2.4 Shell Pages
+const store = new GameStore("g2048");
+const state = shallowRef(engine.initialize(store.load()));
 
-- `play.vue`: Added `onHide(() => progressStore.flushPersist())` to flush pending saves when leaving the game page.
-- `GameHUD.vue`: Kept lightweight; reads `walletStore.coinBalance` reactively (small value, infrequent change).
+onUnmounted(() => {
+  // Persist on unmount
+  store.save(state.value);
+});
+
+// On every move:
+state.value = next;
+hapticCooldown(true);
+store.save(state.value); // or debounced
+</script>
+```
 
 ---
 
@@ -210,37 +228,54 @@ syncHud(); // no save here
 
 ### 5.1 Creating a New Game
 
-1. Create `src/games/<gameid>/<GameName>.vue`
-2. Create `src/games/<gameid>/engine.ts` with pure game logic (no Vue, no uni APIs)
-3. Register the route in `src/pages/play/play.vue` (add `v-else-if` branch and import)
-4. Add the game to `src/constants/games.ts` (`GAME_MAP`, `GAME_REGISTRY`)
-5. Add power-up costs to `src/constants/catalog.ts` (`POWERUP_COSTS`)
+1. Create `src/games/<gameid>/engine.ts` — pure TypeScript game rules (no Vue/uni imports)
+2. Create `src/games/<gameid>/types.ts` — state and action types
+3. Create `src/games/<gameid>/standalone/` — production-ready standalone game
+   - `main.ts`, `App.vue`, `pages.json`, `manifest.json` (own appid)
+   - `index.vue` — self-contained page, NO shell imports
+   - `store.ts` — local storage via `GameStore` (NOT Pinia)
+   - `components/` — game-specific UI only
+4. Create `src/games/<gameid>/index.ts` — exports `IGameComponentPlugin` for Game Zone
+5. Add unit tests in `src/games/<gameid>/__tests__/`
+6. Register the game in `src/games/index.ts` plugin registry (dev shell)
+7. Add power-up costs to `src/constants/catalog.ts` (dev shell only)
 
-### 5.2 Engine Responsibility
+### 5.2 Engine Responsibility (Layer 2 — Pure TypeScript)
 
 Engine files (`./engine.ts`) must be **pure TypeScript**:
 - No `uni.*` calls
-- No Vue reactivity
+- No Vue reactivity (`ref`, `reactive`)
+- No Pinia (`defineStore`)
 - No `emit()`
 - Accept state, return new state + metadata
+- Fully unit-testable without mocking
 
-### 5.3 Component Responsibility
+### 5.3 Standalone Store Pattern (Layer 3 — No Pinia)
 
-The `.vue` file handles:
-- Vue reactive state (`shallowRef` for game state)
-- Touch/mouse events
-- `uni.*` APIs (haptics, toasts, navigation)
-- Pinia store reads/writes
-- Template rendering
+Standalone games MUST NOT use `src/stores/*` Pinia stores. Each game uses `GameStore`:
 
-### 5.4 State Shape
+```ts
+import { GameStore } from "./store";
+
+const store = new GameStore("g2048"); // storage key: ethio_g2048_v1
+const data = store.load();            // returns saved state or null
+store.save({ score: 100, level: 1 }); // persists with timestamp
+store.clear();                        // removes saved data
+```
+
+### 5.4 Component Responsibility (Layer 4)
+
+- **Game Zone shell:** Orchestration only; delegates to engines/composables
+- **Standalone:** Self-contained rendering; no shell imports, no Pinia
+
+### 5.5 State Shape
 
 ```ts
 interface GameState {
   score: number;
   level: number;      // or stage
   grid: any[][];      // or board
-  savedState?: any;   // for persistence
+  savedState?: any;
   [key: string]: any;
 }
 ```
@@ -252,13 +287,46 @@ interface GameState {
 ### 6.1 Build Commands
 
 ```bash
+# Game Zone shell (dev only)
 npm run dev:weixin    # Dev for WeChat Mini Program
-npm run build:weixin  # Build for production
+npm run build:weixin  # Build shell for production
+
+# H5
 npm run dev:h5        # Dev for H5
-npm run build:h5      # Build for H5
+npm run build:h5      # Build H5
+
+# Standalone games (prod)
+node scripts/build-game.js g2048      # Build single game
+node scripts/build-all-games.js       # Build all 16 games independently
 ```
 
-### 6.2 easycom Configuration (`src/pages.json`)
+### 6.2 Standalone `manifest.json` Per Game
+
+Each standalone game needs its own `manifest.json` with a unique `appid`:
+
+```json
+{
+  "name": "2048 Classic",
+  "appid": "wx_g2048_xxxxxx",
+  "description": "2048 Classic Puzzle Game",
+  "versionName": "1.0.0",
+  "versionCode": "100",
+  "h5": {
+    "title": "2048 Classic",
+    "router": { "mode": "hash" }
+  },
+  "mp-weixin": {
+    "appid": "wx_g2048_xxxxxx",
+    "setting": { "urlCheck": false }
+  },
+  "uniStatistics": { "enable": false },
+  "vueVersion": "3"
+}
+```
+
+**Rule:** Never share an `appid` across games. Each game needs its own WeChat Mini Program registration.
+
+### 6.3 easycom Configuration (`src/pages.json` — Game Zone Shell Only)
 
 ```json
 {
@@ -271,9 +339,9 @@ npm run build:h5      # Build for H5
 }
 ```
 
-Do not manually import `uni-*` components.
+Do not manually import `uni-*` components in the shell.
 
-### 6.3 WXS Usage
+### 6.4 WXS Usage
 
 WXS (WeiXin Script) runs in a separate thread and is ideal for pure display formatting.
 
@@ -287,16 +355,7 @@ WXS (WeiXin Script) runs in a separate thread and is ideal for pure display form
 - Call `uni.*` APIs or `emit()` from WXS
 - Use `let`/`const`/arrow functions (use `var`/`function` for compatibility)
 
-Example:
-```html
-<!-- #ifdef MP-WEIXIN -->
-<wxs src="../../wxs/format.wxs" module="format" />
-<!-- #endif -->
-
-<text>{{ format.formatScore(score) }}</text>
-```
-
-### 6.4 Platform Conditionals
+### 6.5 Platform Conditionals
 
 Always guard WeChat-only code:
 
@@ -318,7 +377,7 @@ H5 fallbacks should be provided for any WeChat-only feature.
 
 ## 7. Store Architecture
 
-### 7.1 Pinia Stores
+### 7.1 Game Zone Shell (Dev Only) — Pinia Stores
 
 | Store | Purpose | Key Persistence |
 |-------|---------|-----------------|
@@ -326,67 +385,77 @@ H5 fallbacks should be provided for any WeChat-only feature.
 | `walletStore` | Coin balance, VIP status, purchase ledger | `ethio_puzzle_wallet_v1` |
 | `userStore` | Nickname, consent, parental controls, haptics | `ethio_puzzle_user_v1` |
 
-### 7.2 Persistence Rules
+**Rule:** Standalone production games MUST NOT import `@/stores/*`.
 
-- **Never** call `writeStorage` / `persist()` on every reactive change.
-- Use the debounced `saveGameState()` (2s debounce in progressStore).
-- Call `flushPersist()` on: game over, level complete, daily reward, `onHide`.
-- Wallet writes (`addCoins`, `spendCoin`, `purchaseSku`) persist immediately because they affect real-time balances.
+### 7.2 Standalone Games (Prod) — Local Storage Only
 
-### 7.3 Store Access Pattern
+Each standalone game uses `GameStore` with `uni.getStorageSync`/`uni.setStorageSync`:
 
 ```ts
-const progressStore = useProgressStore();
-const walletStore = useWalletStore();
-const userStore = useUserStore();
-
-// Read reactively in template
-{{ walletStore.coinBalance }}
-
-// Write in event handlers
-walletStore.spendCoin(10, "HINT_GAME");
-progressStore.saveGameState("g2048", state, score, 1);
+import { GameStore } from "./store";
+const store = new GameStore("<gameid>");
+store.save({ score, level, savedState });
+store.load();
 ```
+
+**Rule:** No cross-game state sharing. Each game's storage key is `ethio_<gameid>_v1`.
+
+### 7.3 Persistence Rules
+
+- **Never** call `writeStorage` / `persist()` on every reactive change.
+- Game Zone: Use debounced `saveGameState()` (2s debounce); call `flushPersist()` on `onHide`/`onUnmounted`.
+- Standalone: Save on `onUnmounted` or at natural pause points (level complete, game over).
 
 ---
 
-## 8. Performance Checklist for AI Agents
+## 8. SOLID Architecture Enforcement
 
-When editing or adding code, verify each item:
+Full rules are in `ARCHITECTURE_ENFORCEMENT.md`. Summary:
 
-### Templates
-- [ ] No `<div>`, `<span>`, `<button>` — use `<view>`, `<text>`, `<button>` (uni)
-- [ ] All `uni-*` components rely on easycom (no manual imports)
-- [ ] Layout spacing uses `rpx`
-- [ ] WeChat-only blocks wrapped in `// #ifdef MP-WEIXIN`
-- [ ] `v-for` has stable `:key`
-- [ ] Inline `:style` minimized in hot loops (use CSS classes/custom properties)
-- [ ] No `box-shadow` on animated elements
+| Principle | Rule |
+|-----------|------|
+| **S** Single Responsibility | Engine = rules only; Store = persistence only; Component = rendering only |
+| **O** Open/Closed | Add games via `src/games/<id>/` — no modification to `play.vue` or existing games |
+| **L** Liskov Substitution | Every game implements `IGameEngine<TState>` and `IGameComponentPlugin` |
+| **I** Interface Segregation | `IGameEngine`, `IGamePersistence`, `ICoinWallet`, `IHaptics`, `IAudio` — implement only what's needed |
+| **D** Dependency Inversion | Games depend on interfaces, not concrete Pinia stores |
 
-### Scripts
-- [ ] `<script setup lang="ts">`
-- [ ] Game state uses `shallowRef` (not `ref`) for large grids/objects
-- [ ] `hapticCooldown()` wraps `uni.vibrateShort()`
-- [ ] `saveGameState()` not called on every move (use debounced store)
-- [ ] `flushPersist()` called in `onUnmounted` / `onHide`
-- [ ] `touchmove` throttled (use plain vars + `requestAnimationFrame` flush)
-- [ ] `setInterval` replaced with timestamp-based loop (WoodBlock pattern)
+### Layer Rules
 
-### Stores
-- [ ] Persistence debounced (2s)
-- [ ] Immediate flush only for critical actions (daily reward, purchases)
-- [ ] No direct `writeStorage` calls outside store `persistNow()`
+- **Layer 1 (Infrastructure):** `uni.*` APIs, `readStorage`/`writeStorage`. No domain imports.
+- **Layer 2 (Domain):** Pure TypeScript engines. Zero Vue/Pinia/uni imports.
+- **Layer 3 (Application):** Composables + store adapters. No direct `uni.*` calls.
+- **Layer 4 (Presentation):** Vue templates. Standalone: no `@/stores/*` imports.
+
+---
+
+## 9. Build Scripts
+
+| Script | Purpose |
+|--------|---------|
+| `node scripts/build-game.js <id>` | Build one game for standalone production |
+| `node scripts/build-all-games.js` | Build all 16 games independently |
+| `npm run validate:arch` | Run architecture validation (CI) |
+
+### `scripts/validate-architecture.js`
+
+Checks:
+- Standalone `engine.ts` has no Vue/Pinia/uni imports
+- Standalone `index.vue` does not import `@/stores/*`
+- Standalone `manifest.json` exists with unique non-default `appid`
+- Game Zone shell does not import standalone-only code
 
 ---
 
 ## 9. Testing
 
 ```bash
-npm test            # Run vitest
+npm test            # Run vitest (game engine tests in src/games/*/__tests__/)
 npm run type-check  # vue-tsc --noEmit
+npm run validate:arch  # Architecture validation
 ```
 
-No game-specific test suite exists yet. Add vitest tests under `tests/` for engine logic (pure functions in `engine.ts` files are ideal candidates).
+Add vitest tests under `src/games/<id>/__tests__/` for engine logic (pure functions in `engine.ts` files are ideal candidates — no mocking needed).
 
 ---
 
@@ -397,6 +466,7 @@ No game-specific test suite exists yet. Add vitest tests under `tests/` for engi
 - Can be installed manually: `npx skills add uni-helper/skills --skill uni-app`
 - MCP server for live docs: add `uniapp-docs` to your AI editor config
 - `AGENTS.md` contains the uni-ui / WeChat Mini Program rules
+- `ARCHITECTURE_ENFORCEMENT.md` contains the binding architectural standard
 
 ---
 
@@ -404,12 +474,15 @@ No game-specific test suite exists yet. Add vitest tests under `tests/` for engi
 
 | Anti-Pattern | Correct Pattern |
 |-------------|----------------|
-| `saveGameState()` on every move | Debounced store + `flushPersist()` on hide/complete |
-| `ref()` for large game grids | `shallowRef()` |
+| Standalone game imports `useProgressStore` | Use `GameStore` with `readStorage/writeStorage` |
+| Standalone game imports `src/components/common/GameHUD` | Local `components/GameHUD.vue` copy |
+| Two games share one `manifest.json`/`appid` | Unique `manifest.json` + `appid` per game |
+| `v-else-if` chain for each game in `play.vue` | Plugin registry auto-registration |
+| Engine imports `vue` or `pinia` | Pure TypeScript only |
 | `uni.vibrateShort()` on every tap | `hapticCooldown()` with 100ms+ min interval |
 | `setInterval(..., 1000)` for game timers | Timestamp-based `setTimeout(16)` loop |
 | Reactive `:style` in every cell of a grid | CSS classes + CSS custom properties |
-| Manual `import` of `uni-card` etc. | easycom auto-import |
+| Manual `import` of `uni-card` etc. | easycom auto-import (shell only) |
 | `<div>` / `<span>` in templates | `<view>` / `<text>` |
 | WXS accessing Vue state | Pass primitives as arguments |
 
@@ -418,13 +491,17 @@ No game-specific test suite exists yet. Add vitest tests under `tests/` for engi
 ## 12. Onboarding Checklist for New Team Members
 
 - [ ] Read `AGENTS.md` (uni-ui & WeChat rules)
+- [ ] Read `ARCHITECTURE_ENFORCEMENT.md` (binding architectural standard)
 - [ ] Read `src/utils/perf.ts` (shared performance utilities)
-- [ ] Study one optimized game (e.g., `g2048/Game2048.vue`) as a template
-- [ ] Run `npm run dev:h5` and verify games load
+- [ ] Study the standalone template: `src/games/template/`
+- [ ] Run `npm run dev:h5` and verify Game Zone shell loads
+- [ ] Run `node scripts/build-game.js g2048` and verify standalone build
 - [ ] Run `npm run type-check` and `npm test`
+- [ ] Run `npm run validate:arch`
 - [ ] Do not add standard HTML tags (`<div>`, `<span>`, `<button>`)
 - [ ] Do not manually import `uni-*` components
+- [ ] Standalone games: do NOT import `@/stores/*`
 
 ---
 
-*Last updated: Architecture pass covering all 16 games, stores, shell pages, and WeChat Mini Program optimization guidelines.*
+*Last updated: Dual-mode architecture — Game Zone shell for dev, independent per-game builds for production.*
