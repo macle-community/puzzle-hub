@@ -1,0 +1,19 @@
+{
+  "pages": [
+    {
+      "path": "index",
+      "style": {
+        "navigationBarTitleText": "2048 Classic",
+        "navigationBarBackgroundColor": "#0F172A",
+        "navigationBarTextStyle": "white",
+        "backgroundColor": "#F8FAFC"
+      }
+    }
+  ],
+  "globalStyle": {
+    "navigationBarTextStyle": "white",
+    "navigationBarTitleText": "2048 Classic",
+    "navigationBarBackgroundColor": "#0F172A",
+    "backgroundColor": "#F8FAFC"
+  }
+}
