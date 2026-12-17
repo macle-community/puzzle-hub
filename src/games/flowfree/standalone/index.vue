@@ -9,7 +9,6 @@
       id="ff-board"
       class="board"
       @touchstart="onTouchStart"
-      @touchmove="onTouchMove"
       @touchend="onTouchEnd"
     >
       <view
@@ -114,21 +113,18 @@ let activeColor: string | null = null;
 const onTouchStart = (e: TouchEvent) => {
   const touch = e.touches?.[0];
   if (!touch) return;
-  // Simple cell detection
   const cellSize = 640 / view.state.size;
   const col = Math.floor((touch.clientX - 20) / cellSize);
   const row = Math.floor((touch.clientY - 100) / cellSize);
   if (row >= 0 && row < view.state.size && col >= 0 && col < view.state.size) {
     view.actions.startPath({ row, col });
-    activeColor = Object.keys(view.state.endpoints).find(color => {
+    // Set active color to the tapped endpoint
+    const endpointColor = Object.keys(view.state.endpoints).find(color => {
       const ends = view.state.endpoints[color];
-      return (ends[0].row === r && ends[0].col === c) || (ends[1].row === r && ends[1].col === c);
+      return (ends[0].row === row && ends[0].col === col) || (ends[1].row === row && ends[1].col === col);
     });
+    activeColor = endpointColor;
   }
-};
-
-const onTouchMove = (e: TouchEvent) => {
-  // Simplified - touch move handled by start/end in thin view
 };
 
 const onTouchEnd = () => {
@@ -179,6 +175,15 @@ onUnmounted(() => {
 .level-label {
   font-size: 32rpx;
   font-weight: 800;
+}
+
+.board-scroll {
+  width: 640rpx;
+  max-height: 680rpx;
+  background: #ffffff;
+  border: 2rpx solid #e2e8f0;
+  border-radius: 22rpx;
+  padding: 14rpx;
 }
 
 .board {

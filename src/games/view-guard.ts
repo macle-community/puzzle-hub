@@ -35,7 +35,13 @@ export function createViewGuard<T extends Record<string, any>>(
   for (const key of allowedStateKeys) {
     if (key in composable) {
       Object.defineProperty(guarded, key, {
-        get: () => composable[key],
+        get: () => {
+          const val = composable[key];
+          // Unwrap Vue refs so templates see the actual value, not the Ref object
+          return val && typeof val === "object" && "value" in val
+            ? val.value
+            : val;
+        },
         set: () => {
           throw new Error(
             `[ViewGuard] Cannot set "${key}" — view state is read-only. ` +

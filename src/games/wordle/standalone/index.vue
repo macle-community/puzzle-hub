@@ -116,9 +116,13 @@ const tileEvalClass = (rowIdx: number, colIdx: number): string => {
   if (rowIdx >= state.guesses.length) {
     return tileChar(rowIdx, colIdx) ? "filled-draft" : "empty";
   }
-  // Simple evaluation - full eval would use engine's evaluateWordleGuess
-  // but views shouldn't call engine directly; this is display only
-  return "empty";
+  const guess = state.guesses[rowIdx];
+  const target = state.target;
+  const guessChar = guess[colIdx];
+  const targetChar = target[colIdx];
+  if (guessChar === targetChar) return "correct";
+  if (target.includes(guessChar)) return "present";
+  return "absent";
 };
 
 onUnmounted(() => {

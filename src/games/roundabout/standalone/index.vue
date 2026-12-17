@@ -101,6 +101,17 @@ onMounted(() => {
   // #endif
 
   view.actions.start();
+
+  // Animation loop - tick the engine every ~16ms (60fps)
+  let last = Date.now();
+  const tickLoop = () => {
+    const now = Date.now();
+    const dt = Math.min((now - last) / 1000, 0.1);
+    last = now;
+    view.actions.tick(dt);
+    requestAnimationFrame(tickLoop);
+  };
+  requestAnimationFrame(tickLoop);
 });
 
 const boardStyle = computed(() => {

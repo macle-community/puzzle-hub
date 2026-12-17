@@ -6,7 +6,7 @@
     </view>
 
     <view class="board-frame">
-      <view class="board">
+      <view class="board" aria-label="Ludo board">
         <view
           v-for="cell in BOARD_CELLS"
           :key="cell.id"
@@ -27,8 +27,8 @@
           :key="base.color"
           class="base"
           :class="{
-            active: phase !== 'menu' && turn === base.player,
-            inactive: players[base.player] === 'off',
+            active: view.state.phase !== 'menu' && view.state.turn === base.player,
+            inactive: view.state.players[base.player] === 'off',
           }"
           :style="baseStyle(base.player, base.col, base.row)"
         >
@@ -43,6 +43,24 @@
               borderColor: COLOR_THEMES[base.color].main,
             }"
           />
+          <view
+            v-if="view.state.players[base.player] !== 'off'"
+            class="base-badge"
+          >
+            <view
+              class="mini-ava"
+              :style="badgeAvaStyle(base.player)"
+            >
+              <image
+                class="mini-ava-img"
+                :src="view.state.players[base.player] === 'cpu' ? SVG_ICONS.cpu : SVG_ICONS.human"
+                mode="aspectFit"
+              />
+            </view>
+            <text class="base-badge-text">
+              {{ view.state.players[base.player] === 'cpu' ? 'CPU' : base.name }}
+            </text>
+          </view>
         </view>
 
         <view class="center">
@@ -52,10 +70,10 @@
         </view>
 
         <view
-          v-for="token in tokens"
+          v-for="token in view.state.tokens"
           :key="token.key"
           class="token"
-          :class="{ movable: movableKeySet.has(token.key) }"
+          :class="{ movable: view.state.movableKeySet.has(token.key) }"
           :style="tokenOuterStyle(token)"
           @tap="onTokenTap(token)"
         >
@@ -67,10 +85,11 @@
     </view>
 
     <view class="panel">
-      <view class="dice-btn"
+      <view
+        class="dice-btn"
         :class="{
           ready: canHumanRoll,
-          rolling: isDiceRolling,
+          rolling: view.state.isDiceRolling,
           disabled: !canHumanRoll,
         }"
         @tap="onDiceTap"
@@ -79,13 +98,24 @@
         <view class="dice-ring" :style="diceRingStyle" />
         <view class="dice-shadow" />
         <view class="dice-stage">
-          <view class="cube" :style="{ transform: cubeTransform }">
+          <view class="cube" :style="{ transform: view.state.cubeTransform }">
             <view class="core" />
             <view class="core core-y" />
             <view class="core core-x" />
-            <view class="face" :style="{ transform: face.transform }">
-              <view class="pip" v-for="pip in face.pips" :key="pip.row + '-' + pip.col"
-                :style="{ gridRow: pip.row, gridColumn: pip.col }" />
+            <view
+              v-for="face in DICE_FACES"
+              :key="face.value"
+              class="face"
+              :class="{ 'face-one': face.value === 1 }"
+              :style="{ transform: face.transform }"
+            >
+              <view
+                v-for="(pip, pIdx) in face.pips"
+                :key="pIdx"
+                class="pip"
+                :class="{ 'pip-one': face.value === 1 }"
+                :style="{ gridRow: pip.row, gridColumn: pip.col }"
+              />
             </view>
           </view>
         </view>
@@ -93,11 +123,17 @@
 
       <view class="turn-wrap">
         <view class="turn-icon">
-          <text class="turn-icon-img">{{ playerEmoji(turn) }}</text>
+          <text class="turn-icon-img">{{ playerEmoji(view.state.turn) }}</text>
         </view>
         <view class="status">
-          <text class="turn-title">{{ phase === 'menu' ? 'Ludo Arena' : `${NAMES[turn]}'s turn` }}</text>
-          <text class="turn-info">{{ statusInfo }}</text>
+          <text class="turn-title" :style="{ color: activeTheme.text }">
+            {{
+              view.state.phase === 'menu'
+                ? 'Ludo Arena'
+                : `${NAMES[view.state.turn]}'s turn`
+            }}
+          </text>
+          <text class="turn-info">{{ view.state.statusInfo }}</text>
         </view>
       </view>
 
@@ -117,8 +153,30 @@
           <text class="card-title">Ludo Arena 3D</text>
           <text class="card-sub">Classic tabletop strategy, modernized</text>
         </view>
+
+        <view v-if="resultsLines.length > 0" class="results-box">
+          <text v-if="resultsTitle" class="results-title">{{ resultsTitle }}</text>
+          <text v-for="(line, idx) in resultsLines" :key="idx" class="results-line">
+            {{ line }}
+          </text>
+        </view>
+
         <view class="seats">
-          <view v-for="(name, i) in NAMES" :key="name" class="seat-row">
+          <view
+            v-for="(name, i) in NAMES"
+            :key="name"
+            class="seat-row"
+          >
+            <view
+              class="seat-icon"
+              :style="[badgeAvaStyle(i), { opacity: seatDraft[i] === 'off' ? 0.4 : 1 }]"
+            >
+              <image
+                class="seat-icon-img"
+                :src="seatIconSrc(seatDraft[i])"
+                mode="aspectFit"
+              />
+            </view>
             <text class="seat-name">{{ name }}</text>
             <picker
               mode="selector"
@@ -132,6 +190,7 @@
             </picker>
           </view>
         </view>
+
         <view class="start-btn" @tap="startGame">
           <text class="start-btn-text">{{ startButtonLabel }}</text>
         </view>
@@ -177,22 +236,14 @@ const view = createViewGuard(composable, {
   allowedActions: ["roll", "moveToken", "startGame", "restart", "save"],
 });
 
+// Local UI state (not synced with engine)
 const players = ref<SeatKind[]>(['human', 'cpu', 'cpu', 'cpu']);
-const tokens = ref([]);
-const turn = ref(0);
-const diceValue = ref(1);
-const sixes = ref(0);
-const winners = ref([]);
-const phase = ref<'menu' | 'roll' | 'busy' | 'choose'>('menu');
-const statusInfo = ref('Choose players to begin');
 const menuVisible = ref(true);
 const resultsTitle = ref('');
 const resultsLines = ref([]);
 const startButtonLabel = ref('Start Game');
 const muted = ref(false);
-const movableKeys = ref<string[]>([]);
-const isDiceRolling = ref(false);
-const cubeTransform = ref('perspective(420px) translateZ(-22px) rotateX(-14deg) rotateY(18deg)');
+const seatDraft = ref<SeatKind[]>(['human', 'cpu', 'cpu', 'cpu']);
 
 const SVG_ICONS = {
   emblems: ['🔴', '🔵', '🟡', '🟢'],
@@ -242,18 +293,18 @@ const seatLabel = (kind: SeatKind) => {
 };
 
 const onDiceTap = () => {
-  composable.actions.roll();
+  view.actions.roll();
 };
 
 const onTokenTap = (token: any) => {
-  composable.actions.moveToken(token.key);
+  view.actions.moveToken(token.key);
 };
 
 const onSeatChange = (index: number, event: any) => {
   const pickedIndex = Number(event.detail.value);
-  const next = [...players.value];
+  const next = [...seatDraft.value];
   next[index] = SEAT_VALUES[pickedIndex] ?? 'off';
-  players.value = next;
+  seatDraft.value = next;
 };
 
 const startGame = () => {
@@ -269,35 +320,26 @@ const toggleMute = () => {
   muted.value = !muted.value;
 };
 
-const canHumanRoll = computed(() => phase.value === 'roll' && players.value[turn.value] === 'human');
+const canHumanRoll = computed(() => view.state.phase === 'roll' && view.state.players[view.state.turn] === 'human');
 
+// Sync from composable state
+const syncState = () => {
+  const s = view.state as any;
+  seatDraft.value = s.seatDraft || ['human', 'cpu', 'cpu', 'cpu'];
+  menuVisible.value = s.menuVisible ?? true;
+  resultsTitle.value = s.resultsTitle ?? '';
+  resultsLines.value = s.resultsLines ?? [];
+  startButtonLabel.value = s.startButtonLabel ?? 'Start Game';
+};
+
+// Sync state from composable on mount
 onMounted(() => {
-  // Initialize from composable state
+  syncState();
+  composable.events.on('*', syncState);
 });
 
 onUnmounted(() => {
-  composable.actions.save();
-});
-
-// Sync from composable
-const syncState = () => {
-  const s = view.state as any;
-  players.value = s.players || players.value;
-  tokens.value = s.tokens || tokens.value;
-  turn.value = s.turn ?? turn.value;
-  diceValue.value = s.diceValue ?? diceValue.value;
-  sixes.value = s.sixes ?? sixes.value;
-  winners.value = s.winners ?? winners.value;
-  phase.value = s.phase ?? phase.value;
-  statusInfo.value = s.statusInfo ?? statusInfo.value;
-  movableKeys.value = s.movableKeys ?? movableKeys.value;
-  isDiceRolling.value = s.isDiceRolling ?? isDiceRolling.value;
-  cubeTransform.value = s.cubeTransform ?? cubeTransform.value;
-};
-
-// Watch for state changes (simplified - in production use proper reactivity)
-const unsub = composable.events.on('*', () => {
-  syncState();
+  view.actions.save();
 });
 </script>
 

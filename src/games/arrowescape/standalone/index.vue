@@ -1,7 +1,7 @@
 <template>
   <view class="game-wrap">
     <view class="hud">
-      <text class="score-label">Level {{ view.state.w ? view.state.w : '?' }}</text>
+      <text class="score-label">Level {{ view.state.level }}</text>
       <text class="level-label">Hearts: {{ hearts }}</text>
       <text class="level-label">Hints: {{ hints }}</text>
     </view>
@@ -103,7 +103,6 @@ import {
   onUnmounted,
   ref,
   computed,
-  nextTick,
 } from "vue";
 import {
   blockedAt,
@@ -131,7 +130,7 @@ const view = createViewGuard(composable, {
 
 const hearts = ref(3);
 const hints = ref(3);
-const level = ref(62);
+const level = ref(view.state.level);
 const guides = ref(false);
 const dark = ref(false);
 const zoom = ref(100);
@@ -139,8 +138,27 @@ const menu = ref(false);
 const scrollLeft = ref(0);
 const scrollTop = ref(0);
 
-const looks = computed(() => {
-  return composable.state ? [] : [];
+// Initialize looks from engine state
+const looks = ref(composable.state.arrows.map(() => ({
+  offset: 0,
+  busy: false,
+  gone: false,
+  bad: false,
+  hint: false,
+})));
+
+// Keep looks synced with engine state
+composable.events.on("*", () => {
+  const currentArrows = view.state.arrows;
+  if (looks.value.length !== currentArrows.length) {
+    looks.value = currentArrows.map(() => ({
+      offset: 0,
+      busy: false,
+      gone: false,
+      bad: false,
+      hint: false,
+    }));
+  }
 });
 
 let boardRect: { left: number; top: number; width: number } | null = null;
@@ -296,20 +314,49 @@ onMounted(() => {
 
 const onArrowTap = (id: number) => {
   view.actions.tapArrow(id);
+  // Sync looks after tap
+  looks.value = view.state.arrows.map((_, i) => ({
+    offset: looks.value[i]?.offset ?? 0,
+    busy: looks.value[i]?.busy ?? false,
+    gone: !view.state.arrows[i]?.alive,
+    bad: looks.value[i]?.bad ?? false,
+    hint: looks.value[i]?.hint ?? false,
+  }));
 };
 
 const showHint = () => {
   view.actions.showHint();
+  // Mark hinted arrows
+  looks.value = looks.value.map((l, i) => ({
+    ...l,
+    hint: view.state.arrows[i]?.alive && blockedAt(view.state, view.state.arrows[i]) < 0,
+  }));
 };
 
 const restart = () => {
   view.actions.restart();
+  looks.value = view.state.arrows.map(() => ({
+    offset: 0,
+    busy: false,
+    gone: false,
+    bad: false,
+    hint: false,
+  }));
+  hearts.value = 3;
+  hints.value = 3;
 };
 
 const loadLevel = (n: number) => {
   level.value = Math.max(1, n);
   view.actions.loadLevel(n);
   zoom.value = 100;
+  looks.value = view.state.arrows.map(() => ({
+    offset: 0,
+    busy: false,
+    gone: false,
+    bad: false,
+    hint: false,
+  }));
 };
 
 const onZoomChange = (e: { detail?: { value?: number } }) => {

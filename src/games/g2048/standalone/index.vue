@@ -5,7 +5,12 @@
       <text class="level-label">Best: {{ view.state.score }}</text>
     </view>
 
-    <view class="board">
+    <view
+      class="board"
+      @touchstart="onTouchStart"
+      @touchend="onTouchEnd"
+      @touchcancel="onTouchEnd"
+    >
       <view
         v-for="(row, rIdx) in view.state.grid"
         :key="rIdx"
@@ -16,7 +21,7 @@
           :key="cIdx"
           class="tile"
           :class="`tile-${val}`"
-          @tap="view.actions.onTileTap(rIdx, cIdx)"
+          @tap="onTileTap(rIdx, cIdx)"
         >
           <text v-if="val > 0" class="tile-text">{{ val }}</text>
         </view>
@@ -41,32 +46,50 @@ import { createViewGuard } from "@/games/view-guard";
 import { useG2048Game } from "../useG2048Game";
 import { g2048Store } from "./store";
 import { UniHaptics } from "@/infrastructure/uniAdapters";
+import { onUnmounted, ref } from "vue";
 
 const { t } = useI18n();
 
-// Composable wired with standalone adapters
 const composable = useG2048Game({
   persistence: g2048Store as any,
   haptics: new UniHaptics(),
 });
 
-// View receives read-only state + bound actions only
 const view = createViewGuard(composable, {
   allowedStateKeys: ["state"],
   allowedActions: ["move", "undo", "hammer", "restart", "save"],
 });
 
-// Map directional tile taps to engine moves (simplified: tap = no-op in this view;
-// directional moves come from swipe/DPAD in a full implementation)
-// Here we expose onTileTap as a no-op placeholder; real swipe handling
-// would be added in a touch handler that calls view.actions.move(dir).
-const onTileTap = (_row: number, _col: number) => {
-  // Tile tap in standalone g2048 is reserved for future hammer power-up.
-  // Directional moves are handled by swipe (not implemented in this minimal view).
+let startX = 0;
+let startY = 0;
+
+const onTouchStart = (e: TouchEvent) => {
+  const touch = e.touches?.[0];
+  if (!touch) return;
+  startX = touch.clientX;
+  startY = touch.clientY;
 };
 
-// Persist on unmount
-import { onUnmounted } from "vue";
+const onTouchEnd = (e: TouchEvent) => {
+  const touch = e.changedTouches?.[0];
+  if (!touch) return;
+  const dx = touch.clientX - startX;
+  const dy = touch.clientY - startY;
+  const absDx = Math.abs(dx);
+  const absDy = Math.abs(dy);
+  if (Math.max(absDx, absDy) < 30) return;
+
+  if (absDx > absDy) {
+    view.actions.move(dx > 0 ? "right" : "left");
+  } else {
+    view.actions.move(dy > 0 ? "down" : "up");
+  }
+};
+
+const onTileTap = (row: number, col: number) => {
+  view.actions.hammer(row, col);
+};
+
 onUnmounted(() => {
   view.actions.save();
 });
@@ -164,16 +187,19 @@ onUnmounted(() => {
   display: flex;
   gap: 12rpx;
   justify-content: center;
+  flex-wrap: wrap;
 }
 
 .ctrl-btn {
   background: #8f7a66;
   color: #ffffff;
-  font-size: 24rpx;
+  font-size: 22rpx;
   font-weight: 700;
   border-radius: 12rpx;
   padding: 14rpx 32rpx;
   border: none;
+  flex: 1;
+  max-width: 150rpx;
 }
 
 .gameover-card {
