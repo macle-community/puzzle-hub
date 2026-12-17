@@ -17,7 +17,7 @@
       </view>
     </view>
 
-    <view class="grid">
+    <scroll-view scroll-y class="grid">
       <view v-for="r in view.state.maxGuesses" :key="`${view.state.lang}-${view.state.level}-${r}`" class="grid-row">
         <view
           v-for="c in view.state.wordLength"

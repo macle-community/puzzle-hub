@@ -115,8 +115,8 @@ const onTouchStart = (e: TouchEvent) => {
   const col = Math.floor((touch.clientX - 20) / cellSize);
   const row = Math.floor((touch.clientY - 100) / cellSize);
   if (row >= 0 && row < 10 && col >= 0 && col < 10 && selectedHandIdx !== null) {
-    view.actions.place(selectedHandIdx, row, col);
-    selectedHandIdx = null;
+    view.actions.place(selectedHandIdx.value, row, col);
+    selectedHandIdx.value = null;
   }
 };
 
@@ -129,8 +129,8 @@ const selectHand = (idx: number) => {
 
 const onCellTap = (row: number, col: number) => {
   if (selectedHandIdx !== null) {
-    view.actions.place(selectedHandIdx, row, col);
-    selectedHandIdx = null;
+    view.actions.place(selectedHandIdx.value, row, col);
+    selectedHandIdx.value = null;
   }
 };
 

@@ -140,8 +140,8 @@
 </template>
 
 <script setup lang="ts">
-import { computed, ref, onHide } from "vue";
-import { onLoad } from "@dcloudio/uni-app";
+import { computed, ref } from "vue";
+import { onLoad, onHide } from "@dcloudio/uni-app";
 import { useI18n } from "vue-i18n";
 import { GAME_MAP, isValidGameId } from "@/constants/games";
 import type { GameHudUpdate, GameId } from "@/types/game";
@@ -150,22 +150,22 @@ import GameHUD from "@/components/common/GameHUD.vue";
 import TutorialModal from "@/components/common/TutorialModal.vue";
 import CoinShopModal from "@/components/shop/CoinShopModal.vue";
 
-import Game2048 from "@/games/g2048/Game2048.vue";
-import WaterSort from "@/games/watersort/WaterSort.vue";
-import Block1010 from "@/games/block1010/Block1010.vue";
-import WoodBlock from "@/games/woodblock/WoodBlock.vue";
-import FlowFree from "@/games/flowfree/FlowFree.vue";
-import TenCrush from "@/games/tencrush/TenCrush.vue";
-import Link2248 from "@/games/link2248/Link2248.vue";
-import Nonogram from "@/games/nonogram/Nonogram.vue";
-import SumBreak from "@/games/sumbreak/SumBreak.vue";
-import Tango from "@/games/tango/Tango.vue";
-import WordPath from "@/games/wordpath/WordPath.vue";
-import Wordle from "@/games/wordle/Wordle.vue";
-import Zip from "@/games/zip/Zip.vue";
-import ArrowEscape from "@/games/arrowescape/ArrowEscape.vue";
-import RoundAbout from "@/games/roundabout/RoundAbout.vue";
-import LudoArena from "@/games/ludoarena/LudoArena.vue";
+import Game2048 from "@/games/g2048/standalone/index.vue";
+import WaterSort from "@/games/watersort/standalone/index.vue";
+import Block1010 from "@/games/block1010/standalone/index.vue";
+import WoodBlock from "@/games/woodblock/standalone/index.vue";
+import FlowFree from "@/games/flowfree/standalone/index.vue";
+import TenCrush from "@/games/tencrush/standalone/index.vue";
+import Link2248 from "@/games/link2248/standalone/index.vue";
+import Nonogram from "@/games/nonogram/standalone/index.vue";
+import SumBreak from "@/games/sumbreak/standalone/index.vue";
+import Tango from "@/games/tango/standalone/index.vue";
+import WordPath from "@/games/wordpath/standalone/index.vue";
+import Wordle from "@/games/wordle/standalone/index.vue";
+import Zip from "@/games/zip/standalone/index.vue";
+import ArrowEscape from "@/games/arrowescape/standalone/index.vue";
+import RoundAbout from "@/games/roundabout/standalone/index.vue";
+import LudoArena from "@/games/ludoarena/standalone/index.vue";
 
 const { t } = useI18n();
 const progressStore = useProgressStore();

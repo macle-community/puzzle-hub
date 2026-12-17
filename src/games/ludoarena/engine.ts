@@ -179,6 +179,9 @@ export const DICE_FACES: readonly DiceFaceConfig[] = [1, 2, 3, 4, 5, 6].map((val
     })),
 }));
 
+export const SEAT_VALUES: readonly SeatKind[] = ['human', 'cpu', 'off'];
+export const SEAT_LABELS: readonly string[] = ['Player', 'Computer', 'Not playing'];
+
 /* ---------- Core rules & coordinate helpers ---------- */
 export function gridPct(value: number): number {
     return (value / 15) * 100;

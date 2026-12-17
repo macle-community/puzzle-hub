@@ -43,7 +43,7 @@ import { useProgressStore } from "@/stores/progressStore";
 import GameHUD from "@/components/common/GameHUD.vue";
 import TutorialModal from "@/components/common/TutorialModal.vue";
 import CoinShopModal from "@/components/shop/CoinShopModal.vue";
-import Block1010 from "@/games/block1010/Block1010.vue";
+import Block1010 from "@/games/block1010/standalone/index.vue";
 
 const { t } = useI18n();
 const progressStore = useProgressStore();
