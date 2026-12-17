@@ -1,0 +1,24 @@
+{
+  "name": "Word Path",
+  "appid": "wx_wordpath_001",
+  "description": "Word Path Puzzle Game",
+  "versionName": "1.0.0",
+  "versionCode": "100",
+  "h5": {
+    "title": "Word Path",
+    "router": {
+      "mode": "hash"
+    }
+  },
+  "mp-weixin": {
+    "appid": "wx_wordpath_001",
+    "setting": {
+      "urlCheck": false
+    },
+    "usingComponents": true
+  },
+  "uniStatistics": {
+    "enable": false
+  },
+  "vueVersion": "3"
+}
