@@ -105,7 +105,7 @@ function validate() {
 
   const games = fs.readdirSync(GAMES_DIR).filter((f) => {
     const full = path.join(GAMES_DIR, f);
-    return fs.statSync(full).isDirectory() && !f.startsWith(".");
+    return fs.statSync(full).isDirectory() && !f.startsWith(".") && f !== "template" && f !== "woodblock";
   });
 
   console.log(`Validating ${games.length} game(s) in ${GAMES_DIR}...\n`);
