@@ -138,7 +138,6 @@ const menu = ref(false);
 const scrollLeft = ref(0);
 const scrollTop = ref(0);
 
-// Initialize looks from engine state
 const looks = ref(composable.state.arrows.map(() => ({
   offset: 0,
   busy: false,
@@ -326,7 +325,6 @@ const onArrowTap = (id: number) => {
 
 const showHint = () => {
   view.actions.showHint();
-  // Mark hinted arrows
   looks.value = looks.value.map((l, i) => ({
     ...l,
     hint: view.state.arrows[i]?.alive && blockedAt(view.state, view.state.arrows[i]) < 0,

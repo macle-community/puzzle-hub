@@ -8,7 +8,7 @@
     <view class="board-frame">
       <view class="board" aria-label="Ludo board">
         <view
-          v-for="cell in BOARD_CELLS"
+          v-for="cell in view.state.boardCells"
           :key="cell.id"
           class="sq"
           :class="{
@@ -23,7 +23,7 @@
         </view>
 
         <view
-          v-for="base in BASE_CONFIGS"
+          v-for="base in view.state.baseConfigs"
           :key="base.color"
           class="base"
           :class="{
@@ -40,7 +40,7 @@
             :style="{
               left: spot.leftPct + '%',
               top: spot.topPct + '%',
-              borderColor: COLOR_THEMES[base.color].main,
+              borderColor: view.state.colorThemes[base.color].main,
             }"
           />
           <view
@@ -103,7 +103,7 @@
             <view class="core core-y" />
             <view class="core core-x" />
             <view
-              v-for="face in DICE_FACES"
+              v-for="face in view.state.diceFaces"
               :key="face.value"
               class="face"
               :class="{ 'face-one': face.value === 1 }"
@@ -126,11 +126,11 @@
           <text class="turn-icon-img">{{ playerEmoji(view.state.turn) }}</text>
         </view>
         <view class="status">
-          <text class="turn-title" :style="{ color: activeTheme.text }">
+          <text class="turn-title" :style="{ color: view.state.colorThemes[view.state.colors[view.state.turn]].text }">
             {{
               view.state.phase === 'menu'
                 ? 'Ludo Arena'
-                : `${NAMES[view.state.turn]}'s turn`
+                : `${view.state.names[view.state.turn]}'s turn`
             }}
           </text>
           <text class="turn-info">{{ view.state.statusInfo }}</text>
@@ -154,19 +154,15 @@
           <text class="card-sub">Classic tabletop strategy, modernized</text>
         </view>
 
-        <view v-if="resultsLines.length > 0" class="results-box">
-          <text v-if="resultsTitle" class="results-title">{{ resultsTitle }}</text>
-          <text v-for="(line, idx) in resultsLines" :key="idx" class="results-line">
+        <view v-if="view.state.resultsLines.length > 0" class="results-box">
+          <text v-if="view.state.resultsTitle" class="results-title">{{ view.state.resultsTitle }}</text>
+          <text v-for="(line, idx) in view.state.resultsLines" :key="idx" class="results-line">
             {{ line }}
           </text>
         </view>
 
         <view class="seats">
-          <view
-            v-for="(name, i) in NAMES"
-            :key="name"
-            class="seat-row"
-          >
+          <view v-for="(name, i) in view.state.names" :key="name" class="seat-row">
             <view
               class="seat-icon"
               :style="[badgeAvaStyle(i), { opacity: seatDraft[i] === 'off' ? 0.4 : 1 }]"
@@ -180,8 +176,8 @@
             <text class="seat-name">{{ name }}</text>
             <picker
               mode="selector"
-              :range="SEAT_LABELS"
-              :value="SEAT_VALUES.indexOf(seatDraft[i])"
+              :range="seatLabels"
+              :value="seatValues.indexOf(seatDraft[i])"
               @change="onSeatChange(i, $event)"
             >
               <view class="seat-picker">
@@ -236,14 +232,22 @@ const view = createViewGuard(composable, {
   allowedActions: ["roll", "moveToken", "startGame", "restart", "save"],
 });
 
-// Local UI state (not synced with engine)
 const players = ref<SeatKind[]>(['human', 'cpu', 'cpu', 'cpu']);
+const tokens = ref([]);
+const turn = ref(0);
+const diceValue = ref(1);
+const sixes = ref(0);
+const winners = ref([]);
+const phase = ref<'menu' | 'roll' | 'busy' | 'choose'>('menu');
+const statusInfo = ref('Choose players to begin');
 const menuVisible = ref(true);
 const resultsTitle = ref('');
 const resultsLines = ref([]);
 const startButtonLabel = ref('Start Game');
 const muted = ref(false);
-const seatDraft = ref<SeatKind[]>(['human', 'cpu', 'cpu', 'cpu']);
+const movableKeys = ref<string[]>([]);
+const isDiceRolling = ref(false);
+const cubeTransform = ref('perspective(420px) translateZ(-22px) rotateX(-14deg) rotateY(18deg)');
 
 const SVG_ICONS = {
   emblems: ['🔴', '🔵', '🟡', '🟢'],

@@ -10,7 +10,7 @@
      allowedStateKeys: ["state"],
      allowedActions: ["onCellTap", "restart"],
    });
-   // view.state is read-only
+   // view.state is a Vue computed (reactive)
    // view.actions.onCellTap is bound
    // view.foo = ...  -> TypeError (frozen)
  */
@@ -18,8 +18,12 @@
 /**
  * Creates a frozen, read-only view of a composable.
  *
+ * State keys are exposed as Vue computed() refs so templates stay reactive
+ * when the underlying state changes.
+ * Actions are bound functions that mutate state through the composable.
+ *
  * @param composable - The full composable object returned by use<Game>Game
- * @param options.allowedStateKeys - Keys to expose as read-only getters
+ * @param options.allowedStateKeys - Keys to expose as read-only computed refs
  * @param options.allowedActions - Action names to expose as bound functions
  * @returns A frozen proxy-safe object safe to pass into Vue templates
  */
@@ -31,17 +35,17 @@ export function createViewGuard<T extends Record<string, any>>(
 
   const guarded: Record<string, any> = {};
 
-  // Expose state keys as read-only getters
+  // Expose state keys as computed (read-only, reactive)
   for (const key of allowedStateKeys) {
     if (key in composable) {
       Object.defineProperty(guarded, key, {
-        get: () => {
+        get: computed(() => {
           const val = composable[key];
           // Unwrap Vue refs so templates see the actual value, not the Ref object
           return val && typeof val === "object" && "value" in val
             ? val.value
             : val;
-        },
+        }),
         set: () => {
           throw new Error(
             `[ViewGuard] Cannot set "${key}" — view state is read-only. ` +
